@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P1 · Inference with Processes · COP 4610</title>
+<link rel="icon" type="image/png" href="../figure/tux.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#000;--card:#0f151e;--line:#28323f;--ink:#eef2f7;--ink2:#cbd3de;--mute:#aeb8c6;--gold:#ffd36e;--teal:#46e0c6;--red:#ff6b6b}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.6 "Rubik","Segoe UI",system-ui,sans-serif}
+a{color:var(--teal)}a:hover{text-decoration:none}
+.top{position:sticky;top:0;z-index:5;background:#000;border-bottom:1px solid var(--line)}
+.top .in{max-width:1040px;margin:0 auto;padding:12px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px}
+.top a{color:var(--ink2);text-decoration:none;font-weight:600;font-size:17px;letter-spacing:.03em}
+.top a.home{color:var(--ink);font-weight:800}
+.top a.cur{color:var(--gold)}
+.top .jump{display:flex;flex-wrap:wrap;gap:4px 22px}
+.top .jump a{color:var(--teal);font-weight:500;font-size:16px}
+main{max-width:1040px;margin:0 auto;padding:36px 24px 90px}
+h1{margin:0 0 10px;font-size:clamp(34px,5.5vw,52px);line-height:1.1;color:var(--gold)}
+.dates{display:flex;flex-wrap:wrap;gap:10px 28px;margin:0 0 24px;font-size:21px}
+.dates b{color:var(--gold)}
+.lead{font-size:21px;color:var(--ink)}
+.hl{color:var(--gold)}
+.count{display:inline-block;font-variant-numeric:tabular-nums;margin:0 0 18px;padding:8px 18px;border-radius:999px;font-size:22px;font-weight:700;border:2px solid currentColor}
+.count:empty{display:none}
+.count.open{color:var(--teal)}.count.urgent{color:var(--red)}.count.soon{color:var(--ink2)}.count.closed{color:var(--mute)}
+.dl{display:inline-flex;align-items:center;gap:14px;margin:8px 0 6px;padding:18px 30px;border-radius:14px;background:var(--gold);color:#111;font-size:24px;font-weight:800;text-decoration:none}
+.dl:hover{filter:brightness(1.08)}
+.dl small{font-weight:500;font-size:17px}
+.dl svg{width:30px;height:30px}
+h2{margin:46px 0 14px;padding-bottom:8px;font-size:30px;line-height:1.2;color:var(--gold);border-bottom:2px solid var(--line)}
+h3{margin:30px 0 10px;font-size:23px;color:var(--ink)}
+p,li,dd{color:var(--ink2)}
+li{margin:.45em 0}
+dt{margin-top:18px;font-weight:700;color:var(--ink)}
+dd{margin:4px 0 0}
+code,pre{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:.88em}
+code{color:var(--ink);background:#1a222e;border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+pre code{background:none;border:0;padding:0}
+pre{margin:14px 0;padding:18px 20px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);overflow:auto;line-height:1.5}
+.box{margin:18px 0;padding:14px 18px;border-left:4px solid var(--gold);border-radius:6px;background:var(--card)}
+@media(max-width:700px){body{font-size:18px}.top .jump{margin-left:0}.dl{font-size:20px;padding:14px 20px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><nav class="jump" aria-label="On this page"><a href="#why">Why this project</a><a href="#starter">Starter code</a><a href="#build">What to build</a><a href="#grading">Grading</a><a href="#submit">Submit</a></nav></div></header>
+<main>
+<h1>P1 · Inference with Processes</h1>
+<p class="dates"><span>Released <b>January 8</b></span><span>Due <b>February 10 at 11:59 p.m. ET</b></span></p>
+<p class="count" id="count" data-release="2027-01-08T00:00:00-05:00" data-due="2027-02-10T23:59:00-05:00"></p>
+<p class="lead">Make a large language model use every CPU core with processes, and measure what it costs to move data between them.</p>
+
+<h2 id="why">Why this project</h2>
+<p>A large language model (LLM) such as ChatGPT, Claude, or Llama is a program. It reads a file of weights and writes text one token at a time. For every token, it multiplies each weight matrix by a vector. That means it reads every weight once per token, and these matrix multiplies take most of the running time.</p>
+<div class="box">Watch how a model writes text one token at a time in 3Blue1Brown's <a href="https://www.3blue1brown.com/lessons/mini-llm" target="_blank" rel="noopener">Large Language Models explained briefly</a>. The next video, <a href="https://www.3blue1brown.com/lessons/gpt" target="_blank" rel="noopener">Transformers, the tech behind LLMs</a>, shows where the weight matrices sit and why each step is a matrix-vector multiply.</div>
+<p>Your laptop has several CPU cores, but a plain C program runs on only one of them. The operating system gives you processes to use the rest. With <code>fork</code>, one program becomes a team of workers, and each worker computes part of every matrix multiply.</p>
+<p>Processes are isolated. Each one has its own address space, so a worker cannot see another worker's data. You must move the data between them, and every byte you move costs time. The weights are by far the largest data in the program. With <code>mmap</code>, every worker maps the same weight file and the OS keeps a single copy of it in memory.</p>
+<p>This project puts the process lectures to work on a real LLM inference program. It uses <b class="hl">system calls and pipes</b> (L3), <b class="hl">process creation and management</b> (L4), and <b class="hl">address spaces</b> (L6). You will see what a process costs, how pipes and shared memory move data, and how the page cache lets many processes share one copy of the weights.</p>
+
+<h2 id="starter">Starter code</h2>
+<a class="dl" href="cop4610-p1-starter.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Download the starter code <small>cop4610-p1-starter.zip</small></a>
+<p>The starter runs GPT-2, the language model OpenAI released in 2019, in its smallest version with 124 million parameters. It is a single C file, <code>gpt.c</code>, and it runs on one CPU core. P1 starts from this serial program.</p>
+<h3>Where it comes from</h3>
+<p><code>gpt.c</code> comes from <a href="https://github.com/karpathy/llm.c" target="_blank" rel="noopener">llm.c</a> by Andrej Karpathy. Karpathy was a founding member of OpenAI and later directed AI at Tesla. llm.c trains and runs GPT-2 in plain C without any libraries, so you can read every step of the model. Yanyan Jiang cut llm.c down to the forward pass for Lab M6 of the operating systems course at Nanjing University. That cut is <code>gpt.c</code>. We changed it in two places. It loads the weight file that llm.c distributes today, and it maps the weights with <code>mmap</code> instead of copying them into memory.</p>
+<h3>What is in the zip</h3>
+<ul>
+  <li><code>gpt.c</code> is the model in about 600 lines. It loads the weights, runs the layers of GPT-2 (embedding, layer normalization, attention, the feed-forward layer, and softmax), and picks each next token.</li>
+  <li><code>Makefile</code> builds the program <code>gpt</code>.</li>
+  <li><code>download.sh</code> downloads the weights.</li>
+  <li><code>encode.py</code> turns text into token IDs and back. It needs the <code>tiktoken</code> Python package.</li>
+  <li><code>thread.h</code> and <code>thread-sync.h</code> are the course threading library. You will use them in P2.</li>
+  <li><code>README.md</code> explains the build, the weight file, and every change we made to <code>gpt.c</code>. <code>LICENSE</code> is the MIT license of llm.c.</li>
+</ul>
+<h3>The weights</h3>
+<p>The zip does not include the weights. <code>download.sh</code> downloads <code>gpt2_124M.bin</code> (475 MiB) from llm.c's starter pack on Hugging Face and checks its SHA-256 hash. Do not commit this file.</p>
+<p>The file holds the parameters that OpenAI trained on text from about 8 million web pages. llm.c converted them to its own file format. The file starts with a 1 KB header that gives the shape of the model. GPT-2 124M has 12 layers, 12 attention heads, 768 numbers per token, a vocabulary of 50,257 tokens, and a context of up to 1,024 tokens. The 124 million parameters follow the header as 32-bit floats. <code>gpt.c</code> maps the file read-only with <code>mmap</code>. Every process that maps it shares one copy of the weights in the page cache. You will measure this sharing in P1.</p>
+<h3>Build and run</h3>
+<pre>./download.sh
+make
+./gpt 464 5361 1080</pre>
+<p>It builds with a C compiler and <code>make</code> on a little-endian Linux or macOS system. Macs with Apple silicon work too. The program reads <code>gpt2_124M.bin</code> from the current directory. It takes a prompt as GPT-2 token IDs and prints the next token IDs one per line until the prompt and the output hold 10 tokens. The IDs <code>464 5361 1080</code> are &ldquo;The operating system&rdquo;. On our Mac build the program prints <code>373 3562 284 1057 319 2972 6725</code>. These IDs decode to &ldquo;was designed to run on various apps&rdquo;.</p>
+<pre>./gpt $(python3 encode.py "The operating system") | python3 encode.py -d</pre>
+<p>This command prints the same continuation as text. The program writes only token IDs to standard output. Save that output so you can compare runs byte for byte. Time each run yourself. The serial binary on your own machine is your reference.</p>
+<h3>Where your code goes</h3>
+<p><code>matmul_forward()</code> is the dispatch point. Every large matrix multiply goes through it, and on our Mac it takes about 90% of the running time. Give each worker a disjoint range of output rows and keep the order of each sum. <code>sample_mult()</code> picks the first token whose cumulative probability exceeds 0.5, adding the probabilities in token order. A change in the last bit of one number can change that token, so your parallel program matches the serial one only if every sum keeps its order. The program recomputes the whole sequence for each new token. Treat the weight file as read-only while it is mapped.</p>
+
+<h2 id="build">What to build</h2>
+<p>Build two versions.</p>
+<ol>
+  <li><b>Pipes.</b> Map the read-only weights, then <code>fork</code> a pool once. Give each worker a disjoint range of output rows. Move activation inputs and outputs through pipes. Reuse the workers across calls.</li>
+  <li><b>Shared memory.</b> Move activation buffers into shared memory. Use pipes only to send work and acknowledge completion. Keep weight reads the same as in the first version.</li>
+  <li>In both versions, handle workers that exit early, and clean up every pipe and mapping on shutdown. Keep the order of operations inside each dot product.</li>
+</ol>
+
+<h2 id="grading">Grading</h2>
+<dl>
+  <dt>Correctness</dt><dd>Generated token IDs and score output match the serial binary byte for byte. Keep the prompt, weights, flags, and output length identical. Include uneven row counts and a worker shutdown test.</dd>
+  <dt>Speedup</dt><dd>Run the serial, pipe, and shared-memory versions on the same Linux machine and core budget. Measure startup separately from steady-state inference. Report the number of repeated runs and show where the IPC time went.</dd>
+  <dt>One resident copy of the weights</dt><dd>After touching the weights, find their file-backed region in <code>/proc/PID/smaps</code> and sum its proportional set size (PSS) across the active processes. Record how much that region grows as you add workers. RSS counts shared pages in every process and overstates the total.</dd>
+  <dt>Page cache</dt><dd>Compare first and repeated loads of the same weight file. Separate mapping time from the first touch. Report how you prepared the cache and the major and minor page faults. Call a run cold only when you can show the cache state on your machine.</dd>
+</dl>
+
+<h2 id="submit">Submit</h2>
+<p>Both builds, one command that reproduces your results, raw output and timing data, and a short explanation of which bytes moved in each version.</p>
+
+</main>
+<script>
+(function(){var e=document.getElementById('count');if(!e)return;
+var d=new Date(e.dataset.due);
+function p2(n){return n<10?'0'+n:''+n}
+function show(){var ms=d-new Date(),t,c;
+ if(ms>0){var s=Math.floor(ms/1e3),days=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),sec=s%60;
+  t='Due in '+days+(days===1?' day ':' days ')+p2(h)+'h '+p2(m)+'m '+p2(sec)+'s';c=days<3?'urgent':'open';}
+ else{t='Closed: the deadline has passed';c='closed';}
+ e.textContent=t;e.className='count '+c;}
+show();setInterval(show,1000);})();
+</script>
+</body>
+</html>

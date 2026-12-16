@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HW 1 · Run a Team of Agents · COP 4610</title>
+<style>
+:root{color-scheme:dark;background:#04070d;color:#eef2f7;font:18px/1.55 system-ui,sans-serif}
+body{max-width:990px;margin:0 auto;padding:38px 24px 72px}
+a{color:#6ce6d0}a:hover{text-decoration:none}
+nav{display:flex;flex-wrap:wrap;gap:20px;color:#c3ccd8}
+h1,h2,h3{line-height:1.18}h1{font-size:clamp(2rem,5vw,3rem);margin:.7em 0 .35em}h2{margin-top:1.6em}h3{margin-top:1.4em}
+p,li,dt,dd{max-width:82ch}li{margin:.35em 0}dt{font-weight:650}dd{margin:0 0 .8em}
+.dates{color:#e8bd62}.note{border-left:3px solid #e8bd62;padding:.2rem .85rem;background:#0d1623}
+code,pre{font-family:ui-monospace,monospace;font-size:.92em}
+code{color:#e8bd62}pre{border:1px solid #42536a;background:#0d1623;padding:1rem;overflow:auto}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;vertical-align:top;border-block-end:1px solid #42536a;padding:.7rem}
+@media(max-width:650px){td,th{padding:.55rem}.dates{display:block}}
+</style>
+</head>
+<body>
+<nav aria-label="Course navigation"><a href="../index.html">COP 4610</a><a href="../l1_intro.html#p38">L1 slides: agent teams</a><a href="../projects/p1.html">P1</a><a href="../projects/p2.html">P2</a><a href="../projects/p3.html">P3</a></nav>
+<main>
+  <h1>HW 1 · Run a Team of Agents</h1>
+  <p class="dates">Posted January 11 on GitHub Classroom · Due January 18 at 11:59 p.m. ET</p>
+  <p>You will build one small program with three agents instead of one. One agent writes the code. A second agent writes the tests. Each works in its own Git worktree, so they never edit the same files. A third agent, the verifier, starts with a fresh context and checks both by running them. You merge into <code>main</code> only after the verifier passes.</p>
+  <h2 id="why">Why this homework</h2>
+  <p>This is a small project. It has a specification, a starter repository, a build, tests, a review, and a grade, the same parts as P1 to P3, only smaller. The program is small on purpose. The point is the way of working: split the work, keep the workers apart, and check the result with fresh eyes. The projects later in this course are much larger, and you will need this.</p>
+  <p>It is also an operating-systems program. <code>wc</code> has been part of UNIX since the first edition in 1971. Your version reads files through system calls, one page-sized buffer at a time, the way the OS hands data to every program. Lecture 3 covers <code>open</code>, <code>read</code>, and file descriptors.</p>
+
+  <h2 id="starter">Starter repository</h2>
+  <p>Accept HW 1 on GitHub Classroom through the link on Canvas, and open the repository in the course Codespace. It contains:</p>
+  <ul>
+    <li><code>README.md</code>, a short version of this page.</li>
+    <li><code>answers.json</code>, empty; you fill it in (see Part 3).</li>
+    <li><code>tests/</code>, <code>verify/</code>, and <code>logs/</code>, empty folders for the tester, the verifier, and the session transcripts.</li>
+    <li><code>.gitignore</code>, which keeps the built <code>mywc</code> out of Git.</li>
+  </ul>
+  <p>There is no starter code: the writer agent writes <code>mywc.c</code> and its <code>Makefile</code> from the specification. When everything is merged, this builds and runs it:</p>
+<pre>make
+./mywc mywc.c Makefile
+printf 'one two\nthree\n' | ./mywc
+bash tests/run_tests.sh
+bash verify/verify.sh</pre>
+
+  <h2 id="build">What to build</h2>
+  <h3>Part 1 · The program: <code>mywc</code></h3>
+  <p>Write <code>mywc.c</code>, a small version of the Unix <code>wc</code> command. It counts lines, words, and bytes.</p>
+  <dl>
+    <dt>Usage</dt>
+    <dd><code>./mywc [FILE...]</code>. With no file, read standard input and print <code>LINES WORDS BYTES</code>. For each file, print <code>LINES WORDS BYTES NAME</code>, one line per file, numbers separated by one space. With two or more files, print a last line <code>LINES WORDS BYTES total</code> that sums the files that were read.</dd>
+    <dt>Counts</dt>
+    <dd>Lines = the number of newline bytes (<code>\n</code>). Bytes = the number of bytes read. Words = the number of maximal runs of bytes that are not white space, where white space is space, <code>\t</code>, <code>\n</code>, <code>\v</code>, <code>\f</code>, and <code>\r</code>. On text files these are the same numbers as <code>LC_ALL=C wc -l -w -c</code>.</dd>
+    <dt>Input through system calls</dt>
+    <dd>Open files with <code>open(2)</code> and read them with <code>read(2)</code> into one buffer of 4096 bytes, the size of a memory page. Do not use stdio to read input (<code>fopen</code>, <code>fread</code>, <code>fgets</code>, <code>getc</code>, <code>scanf</code>, <code>getline</code>, and so on). You may use <code>printf</code> for output. A file larger than the buffer takes many <code>read</code> calls, so think about a word that starts in one buffer and ends in the next.</dd>
+    <dt>Errors</dt>
+    <dd>If a file cannot be opened or read, print <code>mywc: NAME: REASON</code> to standard error, where REASON is <code>strerror(errno)</code>, then go on with the other files. Exit with status 1 if any file failed, else 0.</dd>
+    <dt>Build</dt>
+    <dd><code>make</code> builds <code>./mywc</code> with <code>gcc -Wall -Wextra -Werror</code> and no warnings, in the course Codespace.</dd>
+  </dl>
+
+  <h3>Part 2 · The team</h3>
+  <p>Use any agent tool: Claude Code, Codex, Antigravity, or another. Each role below is a separate agent session. Start each one in its own directory.</p>
+  <ol>
+    <li><strong>Make two worktrees.</strong> In your HW 1 repository:
+<pre>git worktree add ../hw1-writer -b writer
+git worktree add ../hw1-tester -b tester</pre>
+      Each worktree is a separate copy of the repository on its own branch. Agents in different worktrees cannot overwrite each other's files.</li>
+    <li><strong>Writer</strong> (session 1, in <code>../hw1-writer</code>): give it the specification above. It writes <code>mywc.c</code> and <code>Makefile</code> and commits them on branch <code>writer</code>.</li>
+    <li><strong>Tester</strong> (session 2, in <code>../hw1-tester</code>, at the same time): give it the same specification, not the writer's code. It writes <code>tests/run_tests.sh</code>, which builds <code>mywc</code> and exits 0 only if every test passes, and commits on branch <code>tester</code>. Its expected values must come from the specification or from <code>LC_ALL=C wc</code>, never from running <code>mywc</code> itself.</li>
+    <li><strong>Verifier</strong> (session 3, a new session with a fresh context, in your main directory): give it only the specification and the two branch names. Do not paste the other sessions into it. It merges both branches into a scratch branch, runs the tester's tests, and then writes its own checks. Ask it to look for the cases the other two may have missed: an empty file, a file with no final newline, only white space, a word across the 4096-byte boundary, a file of several megabytes, standard input, several files, and a file that does not exist. It writes <code>verify/verify.sh</code> and <code>verify/VERIFY.md</code>.</li>
+    <li><strong>Fix and check again.</strong> If the verifier finds a problem, send it back to the writer or the tester, have them fix it on their own branch, and run the verifier again. Record each round in <code>VERIFY.md</code>.</li>
+    <li><strong>Merge.</strong> When the verifier passes, merge <code>writer</code> and <code>tester</code> into <code>main</code>, add the <code>verify/</code> folder, and push. Remove the worktrees with <code>git worktree remove</code>.</li>
+  </ol>
+  <p class="note">The verifier is useful only if it does not trust the others. It did not write the code or the tests, so it should check by running things, not by reading their reports.</p>
+
+  <h3>Part 3 · Questions (<code>answers.json</code>)</h3>
+<pre>{
+  "student_id": "FSU12345",
+  "tool": "Claude Code",
+  "verifier_rounds": 2,
+  "verifier_found": "a word across the 4096-byte boundary was counted twice",
+  "Q1": "B",
+  "Q2": "B",
+  "Q3": "A"
+}</pre>
+  <p>Replace the example values with yours. <code>verifier_rounds</code> is how many times the verifier ran; <code>verifier_found</code> is one sentence on the most important problem it found, or <code>"none"</code>. Q1 to Q3 refer to Lecture 1, pages 38 to 47.</p>
+  <ol>
+    <li><strong>Q1.</strong> You gave the writer and the tester separate Git worktrees. Which OS idea does this match? (A) shared memory between processes (B) a separate address space for each process (C) time-sharing one CPU (D) interrupts</li>
+    <li><strong>Q2.</strong> An orchestrator gives a stuck task to a new worker with a new dispatch ID. Later the old worker returns its result. What should the orchestrator do? (A) keep whichever result arrived last (B) drop it, because its ID is stale (C) merge both results (D) restart the task</li>
+    <li><strong>Q3.</strong> Writing "task 7 is running" and "start task 7" in one database transaction follows which OS idea? (A) a journal that commits all or nothing (B) paging (C) a pipe (D) <code>fork</code></li>
+  </ol>
+
+  <h2 id="grading">Grading</h2>
+  <table>
+    <thead><tr><th>Part</th><th>Points</th><th>How it is checked</th></tr></thead>
+    <tbody>
+      <tr><td><code>mywc</code> is correct</td><td>40</td><td>Our hidden tests compare it with <code>LC_ALL=C wc</code> and check the error rules and the use of <code>read(2)</code>.</td></tr>
+      <tr><td>The tester's tests</td><td>15</td><td>They pass on a correct <code>mywc</code> and catch bugs in broken versions of it.</td></tr>
+      <tr><td>The verifier's checks and report</td><td>20</td><td>Its checks are its own, they run, and the report shows real commands and results for each round.</td></tr>
+      <tr><td>The way of working</td><td>15</td><td>Separate <code>writer</code> and <code>tester</code> branches, a verifier with a fresh context, the merge after the verifier passed, and complete logs.</td></tr>
+      <tr><td><code>answers.json</code></td><td>10</td><td>Read by the grading program.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="submit">Submit</h2>
+  <p>Push to your HW 1 repository on GitHub Classroom (accept the assignment through the link on Canvas). Your <code>main</code> branch must contain:</p>
+  <table>
+    <thead><tr><th>Path</th><th>Contents</th></tr></thead>
+    <tbody>
+      <tr><td><code>mywc.c</code>, <code>Makefile</code></td><td>The program, merged from <code>writer</code>.</td></tr>
+      <tr><td><code>tests/run_tests.sh</code></td><td>The tester's tests, merged from <code>tester</code>.</td></tr>
+      <tr><td><code>verify/verify.sh</code>, <code>verify/VERIFY.md</code></td><td>The verifier's own checks, and its report: what it checked, the commands it ran, what failed, how it was fixed, and the final result of each round.</td></tr>
+      <tr><td><code>logs/</code></td><td>The full transcript of each agent session (writer, tester, verifier, and any fix rounds), exported from your tool as text or Markdown. Name them <code>writer.md</code>, <code>tester.md</code>, <code>verifier.md</code>, and so on.</td></tr>
+      <tr><td><code>answers.json</code></td><td>Your answers to the questions below, read by the grading program.</td></tr>
+    </tbody>
+  </table>
+  <p>Keep the <code>writer</code> and <code>tester</code> branches on GitHub; the grader reads them to see that the two workers worked apart and were merged after the verifier passed.</p>
+
+  <h2 id="rules">Sources and rules</h2>
+  <ul>
+    <li>This is individual homework. The agents are your team; other students are not.</li>
+    <li>AI writes the code here, and that is the point. You must still be able to explain every line of <code>mywc.c</code> and every check in <code>verify.sh</code>, in office hours or on an exam.</li>
+    <li>If you used help beyond your agents, such as a web page or a friend's advice, say where it came from in <code>VERIFY.md</code>.</li>
+    <li>Late homework is not normally accepted. If something goes wrong, email the instructor before the deadline.</li>
+  </ul>
+</main>
+</body>
+</html>

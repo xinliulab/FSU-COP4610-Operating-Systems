@@ -583,9 +583,9 @@ svg.ov{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
     <div class="lay k" id="stK" style="left:120px;top:725px;width:1000px;height:110px"><b>Linux kernel</b><span>drivers (Binder, display, Wi-Fi) · power management</span></div>
     <div class="lnk" id="slA" style="left:1180px;top:230px;opacity:0">today: components, lifecycle<small>a new app model</small></div>
     <div class="lnk" id="slF" style="left:1180px;top:360px;opacity:0">today: system services, Binder<small>one call becomes one message</small></div>
-    <div class="lnk" id="slR" style="left:1180px;top:490px;opacity:0">L11 ELF · L12 libc · L14-L18 threads<small>a runtime with garbage collection</small></div>
-    <div class="lnk" id="slH" style="left:1180px;top:620px;opacity:0">L23 I/O devices · L24 drivers<small>one interface per kind of device</small></div>
-    <div class="lnk" id="slK" style="left:1180px;top:750px;opacity:0;color:var(--gold)">L4 processes · L6-L8 memory · L13 scheduling<small>L21-L22 files and storage · L24 drivers</small></div>
+    <div class="lnk" id="slR" style="left:1180px;top:490px;opacity:0">L19 ELF · L20 libc · L10–L14 threads<small>a runtime with garbage collection</small></div>
+    <div class="lnk" id="slH" style="left:1180px;top:620px;opacity:0">L22 I/O devices · L23 drivers<small>one interface per kind of device</small></div>
+    <div class="lnk" id="slK" style="left:1180px;top:750px;opacity:0;color:var(--gold)">L4 processes · L6–L8 memory · L9 scheduling<small>L24 files and storage · L23 drivers</small></div>
     <div class="lb g tk" data-b="5">Android keeps the Linux kernel and adds a new app model on top</div>
     <div class="cred" data-b="0" style="--d:.8s">Layers redrawn after "Platform architecture", Android Developers (developer.android.com/guide/platform) · lecture links are this course's</div>
   </section>
@@ -763,20 +763,42 @@ svg.ov{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
     <div class="lb g tk" data-b="7">A Binder call is an ioctl on /dev/binder: one copy, one waiting thread</div>
     <div class="cred" data-b="0" style="--d:.8s">IPCThreadState.cpp (frameworks/native, AOSP main, Apache 2.0) · proxy lines in the form AIDL generates; getLocation is an example method · one-copy design: "Binder IPC", source.android.com</div>
   </section>
-  <section class="scene" data-id="coursemap" data-title="This whole course runs in your pocket" data-chapter="06 · Course">
-    <div class="route" data-sub="course map" data-t="6"></div>
-    <div class="ttl" data-b="0"><span class="ey">Course</span>This whole course runs in your pocket</div>
-    <div class="col3" data-b="0" style="--d:.2s;left:120px;top:200px;width:520px;height:430px"><div class="pt">Virtualization</div>
-      <span class="lec" id="lc1"><b>L1</b>OS and AI</span><span class="lec" id="lc2"><b>L2</b>Hello, OS</span><span class="lec" id="lc3"><b>L3</b>System calls</span><span class="lec" id="lc4"><b>L4</b>Processes</span><span class="lec" id="lc5"><b>L5</b>Shell</span><span class="lec" id="lc6"><b>L6</b>Address space</span><span class="lec" id="lc7"><b>L7</b>Translation</span><span class="lec" id="lc8"><b>L8</b>Caching</span><span class="lec" id="lc9"><b>L9-10</b>Stack</span><span class="lec" id="lc11"><b>L11</b>ELF</span><span class="lec" id="lc12"><b>L12</b>libc</span><span class="lec" id="lc13"><b>L13</b>Scheduling</span></div>
-    <div class="col3" data-b="0" style="--d:.3s;left:700px;top:200px;width:520px;height:430px"><div class="pt">Concurrency</div>
-      <span class="lec" id="lc14"><b>L14</b>Shared memory</span><span class="lec" id="lc15"><b>L15-16</b>Mutual exclusion</span><span class="lec" id="lc17"><b>L17-18</b>Synchronization</span><span class="lec" id="lc19"><b>L19</b>Concurrency bugs</span><span class="lec" id="lc20"><b>L20</b>Real-world concurrency</span></div>
-    <div class="col3" data-b="0" style="--d:.4s;left:1280px;top:200px;width:520px;height:430px"><div class="pt">Persistence</div>
-      <span class="lec" id="lc21"><b>L21</b>File systems</span><span class="lec" id="lc22"><b>L22</b>Data reliability</span><span class="lec" id="lc23"><b>L23</b>I/O devices</span><span class="lec" id="lc24"><b>L24</b>Device drivers</span></div>
-    <div class="and" id="cmA" style="left:120px;top:660px;opacity:0">Zygote fork, copy-on-write<i>L4 L6-8</i><br>low-memory killer<i>L4</i><br>a user ID per app<i>L3</i></div>
-    <div class="and" id="cmB" style="left:700px;top:660px;opacity:0">the main thread's event loop<i>L17-18</i><br>Binder thread pools<i>L14-18</i><br>a kill that races a fork<i>L19</i></div>
-    <div class="and" id="cmC" style="left:1280px;top:660px;opacity:0">each app's own data folder<i>L21</i><br>crash-safe flash storage<i>L22</i><br>/dev/binder and ioctl<i>L24</i></div>
-    <div class="lb g tk" data-b="4">Every idea in this course is running in the phone in your pocket</div>
-    <div class="cred" data-b="0" style="--d:.8s">Lecture list from this course's schedule (Spring 2027) · three easy pieces after OSTEP (Arpaci-Dusseau) · Android links: the slides of this lecture</div>
+  <section class="scene" data-id="coursemap" data-title="The course inside an Android phone" data-chapter="06 · Course">
+  <div class="route" data-sub="course map" data-t="6"></div>
+  <div class="ttl" data-b="0"><span class="ey">Course review</span>The course inside an Android phone</div>
+  <div class="col3" data-b="0" style="left:120px;top:220px;width:393px;height:523px;padding:24px;">
+    <div style="margin-top:12px;min-height:108px;font-size:31px;font-weight:650;line-height:1.12;color:#eef2f7">Processes and Memory</div>
+    <div style="font-size:24px;color:#3fe0c5"><b>L01–L08</b></div>
+    <div id="coursePart0" data-b="1" style="margin-top:24px;line-height:1.65;font-size:28px;color:#e8bd62">Zygote and fork<br>Copy-on-write<br>Low-memory killer</div>
+  </div>
+  <div class="col3" data-b="0" style="left:549px;top:220px;width:393px;height:523px;padding:24px;">
+    <div style="margin-top:12px;min-height:108px;font-size:31px;font-weight:650;line-height:1.12;color:#eef2f7">Concurrency</div>
+    <div style="font-size:24px;color:#3fe0c5"><b>L09–L16</b></div>
+    <div id="coursePart1" data-b="2" style="margin-top:24px;line-height:1.65;font-size:28px;color:#e8bd62">Main-thread event loop<br>Binder thread pools<br>Concurrent app shutdown</div>
+  </div>
+  <div class="col3" data-b="0" style="left:978px;top:220px;width:393px;height:523px;padding:24px;">
+    <div style="margin-top:12px;min-height:108px;font-size:31px;font-weight:650;line-height:1.12;color:#eef2f7">Program Internals and Defense</div>
+    <div style="font-size:24px;color:#3fe0c5"><b>L17–L21</b></div>
+    <div id="coursePart2" data-b="3" style="margin-top:24px;line-height:1.65;font-size:28px;color:#e8bd62">Process stacks and ELF<br>Bionic libc<br>Train a model to deploy</div>
+  </div>
+  <div class="col3" data-b="0" style="left:1407px;top:220px;width:393px;height:523px;padding:24px;">
+    <div style="margin-top:12px;min-height:108px;font-size:31px;font-weight:650;line-height:1.12;color:#eef2f7">Devices and Storage</div>
+    <div style="font-size:24px;color:#3fe0c5"><b>L22–L25</b></div>
+    <div id="coursePart3" data-b="4" style="margin-top:24px;line-height:1.65;font-size:28px;color:#e8bd62">Binder driver<br>App data directories<br>Crash recovery</div>
+  </div>
+  <div class="lb g tk" data-b="5">Follow an app from process launch to its first I/O request.</div>
+  <div class="cred" data-b="0">Spring 2027 course calendar · Android platform architecture and Binder, Android Developers</div>
+</section>
+
+
+  <section class="scene" data-id="final_review" data-title="Four questions for final review" data-chapter="06 · Course">
+    <div class="route" data-sub="final review" data-t="6"></div>
+    <div class="ttl" data-b="0" style="width:1500px"><span class="ey">Final review</span>Four questions for final review</div>
+    <div class="band" data-b="0" style="left:120px;top:240px;width:1680px;height:120px;font-size:36px">Two processes map one file. Which pages can they share?</div>
+    <div class="band os" data-b="1" style="left:120px;top:390px;width:1680px;height:120px;font-size:36px">A worker is waiting. What must change before it can run?</div>
+    <div class="band" data-b="2" style="left:120px;top:540px;width:1680px;height:120px;font-size:36px">A process loads a shared library. Where is the call target resolved?</div>
+    <div class="band os" data-b="3" style="left:120px;top:690px;width:1680px;height:120px;font-size:36px">Power fails in a file append. What can recovery guarantee?</div>
+    <div class="lb g tk" data-b="4">Draw the state before and after each event.</div>
   </section>
   <section class="scene" data-id="twoviews" data-title="Two views of an operating system" data-chapter="06 · Course">
     <div class="route" data-sub="two views" data-t="6"></div>
@@ -1084,11 +1106,6 @@ const Bind=(()=>{
     p.className='qm '+(s>=6?'jA':'jB');rows('#bnCode .r',R[s]);cap('bnCap',C[s]);
     txt('bnAt',s>=3&&s<=5?'<span style="color:var(--gold)">asleep in ioctl</span>':'running');[0,1,2].forEach(i=>cls('bnT'+i,'lit',i===0&&(s===4||s===5)));}};})();
 
-/* ---------- 15. course map ---------- */
-const CMap=(()=>{const L=[[3,4,6,7,8],[14,15,17,19],[21,22,24]];
-  return {step(b){const s=Math.min(b,4);$$('.lec').forEach(e=>e.classList.remove('lit'));
-    if(s>=1&&s<=3)L[s-1].forEach(n=>cls('lc'+n,'lit',true));show('cmA',s>=1);show('cmB',s>=2);show('cmC',s>=3);}};})();
-
 /* ---------- 16. two views ---------- */
 const TwoV={step(b){show('twA',b>=1);show('twL',b>=1);show('twB',b>=2);show('twR',b>=2);}};
 
@@ -1164,7 +1181,8 @@ const CFG={
   walls:{builds:6,step(b){Walls.step(b);}},
   services:{builds:4,step(b){Serv.step(b);},leave(){Serv.leave();}},
   binder:{builds:8,step(b){Bind.step(b);}},
-  coursemap:{builds:5,step(b){CMap.step(b);}},
+  coursemap:{builds:6},
+  final_review:{builds:5},
   twoviews:{builds:4,step(b){TwoV.step(b);}},
   git:{builds:6,step(b){Git.step(b);}},
   era:{builds:6,step(b){Era.step(b);}},

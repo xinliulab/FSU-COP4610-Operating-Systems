@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HW 12 · File Systems and Recovery · COP 4610</title>
+<style>
+:root{color-scheme:dark;background:#04070d;color:#eef2f7;font:18px/1.55 system-ui,sans-serif}
+body{max-width:990px;margin:0 auto;padding:38px 24px 72px}
+a{color:#6ce6d0}a:hover{text-decoration:none}
+nav{display:flex;flex-wrap:wrap;gap:20px;color:#c3ccd8}
+h1,h2,h3{line-height:1.18}h1{font-size:clamp(2rem,5vw,3rem);margin:.7em 0 .35em}h2{margin-top:1.6em}h3{margin-top:1.4em}
+p,li,dt,dd{max-width:82ch}li{margin:.35em 0}dt{font-weight:650}dd{margin:0 0 .8em}
+.dates{color:#e8bd62}.note{border-left:3px solid #e8bd62;padding:.2rem .85rem;background:#0d1623}
+code,pre{font-family:ui-monospace,monospace;font-size:.92em}
+code{color:#e8bd62}pre{border:1px solid #42536a;background:#0d1623;padding:1rem;overflow:auto}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;vertical-align:top;border-block-end:1px solid #42536a;padding:.7rem}
+@media(max-width:650px){td,th{padding:.55rem}.dates{display:block}}
+</style>
+</head>
+<body>
+<nav aria-label="Course navigation"><a href="../index.html">COP 4610</a><a href="../projects/p1.html">P1</a><a href="../projects/p2.html">P2</a><a href="../projects/p3.html">P3</a></nav>
+<main>
+  <h1>HW 12 · File Systems and Recovery</h1>
+  <p class="dates">Released April 12 · Due April 19 at 11:59 p.m. ET</p>
+  <p>Trace writes from an open file to the blocks that carry its data and metadata.</p>
+<p><a href="hw12-fat16.img.gz">Download the FAT16 image</a>. Decompress with <code>gzip -dk hw12-fat16.img.gz</code>. The image contains <code>HELLO.TXT</code>. Read the image as a regular file.</p>
+<ol>
+  <li>Use the supplied FAT16 image. Given the boot sector and the directory entry for a file, compute the first data-sector offset and trace the file’s cluster chain. Annotate the bytes used for each step.</li>
+  <li>Consider a file append that changes a data block, an allocation entry, and the recorded file length. Draw the on-disk state if power fails after one of those changes but before the others. Name what a checker can recover from this state.</li>
+  <li>Write the metadata journal order for the same append. Compare recovery if the crash occurs before or after a durable commit. State the guarantee for data blocks under the ordering assumption you used.</li>
+</ol>
+<p>Submit the image provenance and offsets, replayable commands or a short read-only parser, and your recovery reasoning. Use only an image file for this exercise.</p>
+</main>
+</body>
+</html>

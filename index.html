@@ -1,559 +1,289 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FSU-COP4610-Operating-Systems</title>
-    <link rel="icon" type="image/x-icon" href="./figure/tux.png"> 
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-    <style>
-        body {
-            font-size: 18px;
-            line-height: 1.6;
-            color: #333;
-        }
-
-        .container {
-            max-width: 960px;
-            margin-top: 20px;
-        }
-
-        h1, h2, h3 {
-            margin-top: 20px;
-            color: #0056b3;
-        }
-
-        h3 {
-            margin-left: 20px;
-        }
-
-        ul {
-            list-style-type: none;
-            padding-left: 0;
-        }
-
-        ul.indented {
-            padding-left: 20px;
-        }
-
-        ul li {
-            margin-bottom: 10px;
-        }
-
-        ul li i {
-            margin-right: 10px;
-            color: #0056b3;
-        }
-
-        table {
-            width: 100%;
-            margin-bottom: 20px;
-            border-collapse: collapse;
-        }
-
-        table, th, td {
-            border: 1px solid #ddd;
-            padding: 8px;
-        }
-
-        th {
-            background-color: #f2f2f2;
-            text-align: center;
-        }
-
-        th, td {
-            text-align: left;
-        }
-
-        .icon {
-            font-size: 1.5em;
-            vertical-align: middle;
-            margin-right: 8px;
-            color: #28a745;
-        }
-
-        .btn-social {
-            margin-right: 5px;
-        }
-
-        .fa-envelope {
-            color: #c23a2b;
-        }
-
-        .fa-map-marker-alt {
-            color: #006400;
-        }
-
-        @keyframes blink {
-            0%, 100% { color: red; }
-            50% { color: orange; } 
-        }
-    </style>
-</head>
-
-<dialog id="videoDialog">
-  <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid #ddd;">
-    <strong>Lecture 6 Demo</strong>
-    <button onclick="closeVideo()" style="font-size:16px;">✕</button>
-  </div>
-  <video id="player" controls style="width:100%;height:auto;display:block;"></video>
-</dialog>
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COP 4610 Operating Systems · Spring 2027 · Design A</title>
+<meta name="description" content="COP 4610 Operating Systems, Spring 2027, Florida State University: schedule, projects, and syllabus.">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" type="image/png" href="./figure/tux.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem('cop4610-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <style>
-  /* 右侧抽屉式对话框 */
-  #videoDialog {
-    inset: 0 0 0 auto;          /* 贴右侧 */
-    width: min(720px, 90vw);
-    height: 100dvh;
-    margin: 0;
-    padding: 0;
-    border: none;
-    overflow: hidden;
-  }
-  #videoDialog::backdrop { background: rgba(0,0,0,0.35); }
-</style>
+:root{--page:#000;--nav:#000;--card:#0f151e;--card-2:#141c27;--band:#121a25;--line:#28323f;--ink:#eef2f7;--ink-2:#cbd3de;--mute:#aeb8c6;
+--link:#46e0c6;--gold:#e8bd62;--red:#ff6b6b;--off:rgba(63,224,197,.07);--exam:rgba(255,107,107,.09);
+--hl:#ffd36e;--hl2:#7ff0dc;--p-intro:#ffd36e;--p-virt:#4ee6cc;--p-conc:#86a8ff;--p-defn:#ff8a7a;--p-pers:#c9a2ff;
+--font:"Rubik","Segoe UI",system-ui,sans-serif;--mono:"JetBrains Mono","Cascadia Mono",Consolas,monospace;color-scheme:dark}
+:root[data-theme=light]{--page:#0b0b0c;--nav:#000;--card:#f2f3f5;--card-2:#e8eaee;--band:#e9ebef;--line:#d3d7de;--ink:#0d0d0d;--ink-2:#2c3036;--mute:#545a63;
+--link:#0a6f62;--gold:#8a5d08;--hl:#9a6400;--hl2:#0a6f62;--p-intro:#9a6400;--p-virt:#0a7a6b;--p-conc:#2f55c9;--p-defn:#c0262d;--p-pers:#6b3fc0;--red:#c0262d;--off:rgba(10,111,98,.08);--exam:rgba(192,38,45,.07);color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:400 19px/1.55 var(--font);overflow-x:clip;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+a{color:var(--link);text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+strong,b{font-weight:600}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.skip{position:absolute;left:12px;top:-60px;z-index:60;background:#000;color:#fff;padding:8px 14px}
+.skip:focus{top:12px}
+.ic{width:22px;height:22px;flex:none}
 
-<script>
-  const dlg = document.getElementById('videoDialog');
-  const vid = document.getElementById('player');
+/* nav: like 15-445, black bar with big uppercase links */
+.nav{position:sticky;top:0;z-index:40;background:var(--nav);border-bottom:1px solid #1d1d1d}
+.nav-in{display:flex;align-items:center;gap:30px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:700;font-size:20px;white-space:nowrap}
+.brand img{width:26px;height:30px;padding:2px 3px;border-radius:6px;background:#f2f3f5;object-fit:contain}
+.nav ul{display:flex;flex-wrap:wrap;gap:4px 28px;list-style:none;margin:0;padding:0}
+.nav ul a{color:#b9b9b9;text-decoration:none;font-weight:600;font-size:19px;letter-spacing:.02em;text-transform:uppercase}
+.nav ul a:hover{color:#fff}
+.nav .right{margin-left:auto;display:flex;align-items:center;gap:18px}
+.nav .right a{color:#b9b9b9;text-decoration:none;font-weight:600;font-size:19px;text-transform:uppercase;white-space:nowrap}
+.nav .right a:hover{color:#fff}
+.tgl{appearance:none;border:1px solid #3a3a3a;background:#111;color:#ddd;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;cursor:pointer}
+.tgl:hover{color:#fff;border-color:#666}
+.tgl svg{width:19px;height:19px}
 
-  function openVideo(src) {
-    vid.src = src;         
-    dlg.showModal();        
-    vid.play().catch(()=>{}); 
-  }
+/* banner */
+.banner{position:relative;overflow:hidden;border-bottom:1px solid #1d1d1d;background-color:#000;
+background-image:radial-gradient(1px 1px at 23px 41px,#fff 50%,transparent 51%),radial-gradient(1px 1px at 141px 97px,rgba(255,255,255,.8) 50%,transparent 51%),radial-gradient(1.5px 1.5px at 77px 163px,#fff 50%,transparent 51%),radial-gradient(1px 1px at 199px 13px,rgba(255,255,255,.6) 50%,transparent 51%),radial-gradient(1px 1px at 251px 211px,#fff 50%,transparent 51%),radial-gradient(1px 1px at 309px 129px,rgba(255,255,255,.7) 50%,transparent 51%),radial-gradient(1.5px 1.5px at 367px 61px,rgba(255,255,255,.9) 50%,transparent 51%),radial-gradient(1px 1px at 113px 251px,rgba(255,255,255,.5) 50%,transparent 51%);
+background-size:400px 280px}
+.banner .wrap{position:relative;z-index:1;padding-top:72px;padding-bottom:76px;text-align:center}
+.kicker{margin:0 0 34px;font-size:22px;font-weight:400;color:#4bd5ee;letter-spacing:.06em}
+.banner h1{margin:0;font-family:"Russo One",var(--font);font-weight:400;color:#f2c12e;text-transform:uppercase;line-height:.9;letter-spacing:.01em;text-shadow:0 0 24px rgba(242,193,46,.22)}
+.banner h1 span{display:block}
+.banner .sw-s{font-size:clamp(28px,4.4vw,52px);margin:10px 0}
+.banner .sw-l{font-size:clamp(64px,12.5vw,150px)}
+.banner .sw-m{font-size:clamp(40px,7vw,86px)}
+.banner h1 .sw-s:first-child{font-size:clamp(46px,8.4vw,104px);margin:0}
 
-  function closeVideo() {
-    vid.pause();
-    vid.removeAttribute('src'); 
-    vid.load();
-    dlg.close();
-  }
+/* cards */
+main{padding:34px 0 10px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:38px 44px 40px;margin:0 0 36px}
+.card>h2{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 26px;padding-bottom:16px;border-bottom:3px solid var(--hl);font-size:38px;line-height:1.2;font-weight:700;color:var(--hl);text-align:center}
+.card>h2 .ic{width:34px;height:34px;color:var(--hl)}
+.card h3{margin:30px 0 12px;font-size:26px;font-weight:700;color:var(--hl2)}
+.lead{margin:0 0 22px;font-size:20px;max-width:46em}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 26px;margin:0;font-size:19px}
+.facts dt{display:flex;align-items:center;gap:10px;font-weight:600;white-space:nowrap}
+.facts dt .ic{color:var(--gold)}
+.facts dd{margin:0}
+.facts small{display:block;font-size:17px;color:var(--ink-2)}
+.two{display:block}
+.tbl{width:100%;border-collapse:collapse;font-size:18px}
+.tbl th{text-align:left;font-weight:600;font-size:17px;padding:10px 12px;border-bottom:2px solid var(--line)}
+.tbl td{padding:12px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl td:first-child{font-weight:500}
 
+/* schedule: like 15-445's schedule page */
+.calnote{margin:-4px 0 20px;font-size:18px;color:var(--ink-2);max-width:60em}
+.sched{width:100%;border-collapse:collapse;font-size:18px;table-layout:fixed}
+.sched thead th{text-align:center;font-size:16px;font-weight:700;padding:10px 12px;border-bottom:2px solid var(--line);color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em}
+.sched th.wk{width:82px}.sched th.d{width:104px}.sched th.nt{width:25%}
+.sched td{padding:14px;vertical-align:middle;border-bottom:1px solid var(--line);border-left:1px solid var(--line)}
+.sched td.wk{border-left:0}
+.sched tbody tr.r:has(td.wk) td{border-top:2px solid color-mix(in srgb,var(--ink-2) 45%,transparent)}
+.sched tbody tr.part+tr.r td{border-top:0}
+.sched tr.part td{padding:18px 12px;text-align:center;border-top:4px solid var(--pc);border-bottom:2px solid var(--pc);border-left:0;background:color-mix(in srgb,var(--pc) 16%,transparent)}
+.sched tbody{border-top:28px solid transparent}
+.sched tbody:first-of-type{border-top:0}
+.sched tr.part h3{margin:0;font-size:30px;font-weight:800;letter-spacing:.02em;color:var(--pc)}
+.sched tr.part span{display:block;margin-top:4px;font-size:19px;color:var(--ink)}
+#part-intro{--pc:var(--p-intro)}#part-virt{--pc:var(--p-virt)}#part-conc{--pc:var(--p-conc)}#part-defn{--pc:var(--p-defn)}#part-pers{--pc:var(--p-pers)}
+.sched td.wk{text-align:center;font-size:26px;font-weight:800;color:var(--pc);box-shadow:inset 5px 0 0 var(--pc)}
+.sched td.d{text-align:center;white-space:nowrap;color:var(--ink-2);font-size:16px}
+.sched td.d b{display:block;color:var(--ink);font-size:19px;font-weight:700}
+.sched .wkm{display:none}
+.sched td.tc{line-height:1.45}
+.sched td.tc>span{display:block}
+.sched .t{font-size:20px;font-weight:600}
+.sched .tp{color:var(--ink-2);font-size:17.5px}
+.sched .sy,.sched .sup{font-size:17px;color:var(--ink-2)}
+.lk2{font-size:16px;font-weight:600;margin-left:4px;white-space:nowrap}
+.sched td.nt{font-size:18px;line-height:1.45}
+.sched td.nt span{display:block}
+.sched td.nt .nt-due{color:var(--ink);font-weight:700}
+.sched td.nt .nt-warn{color:var(--red);font-weight:800}
+.sched td.nt .nt-out,.sched td.nt .nt-info{color:var(--ink-2)}
+.sched tr[data-kind=off] td:not(.wk){background:var(--off)}
+.sched tr[data-kind=off] .t{font-style:italic;font-weight:500;color:var(--ink-2)}
+.sched tr[data-kind=exam] td:not(.wk){background:var(--exam)}
+.sched tr[data-kind=exam] .t{color:var(--red)}
 
-  dlg.addEventListener('click', (e) => {
-    const rect = dlg.getBoundingClientRect();
-    const inPanel = e.clientX >= rect.left && e.clientX <= rect.right &&
-                    e.clientY >= rect.top  && e.clientY <= rect.bottom;
-    if (!inPanel) closeVideo();
-  });
+/* projects */
+.projs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:6px}
+.proj{display:block;text-decoration:none;color:var(--ink);background:var(--card-2);border-radius:16px;padding:22px 24px;border:1px solid transparent}
+.proj:hover{border-color:var(--link)}
+.proj .id{font-size:18px;font-weight:600;color:var(--gold)}
+.proj .nm{display:block;margin-top:4px;font-size:22px;font-weight:600;line-height:1.25}
+.proj .dt{display:block;margin-top:10px;font-size:17.5px;color:var(--ink-2)}
+.proj .go{display:block;margin-top:12px;font-size:18px;color:var(--link);font-weight:500}
 
+/* syllabus pieces */
+.obj{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 40px}
+.obj h4{margin:16px 0 6px;font-size:20px;font-weight:600}
+ul.dots{margin:0;padding-left:22px}
+ul.dots li{margin:7px 0}
+.grade{max-width:640px}
+.grade td:last-child{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.cta{display:inline-block;padding:9px 18px;border-radius:999px;background:var(--link);color:var(--card);font-weight:600;text-decoration:none}
+:root[data-theme=light] .cta{color:#fff}
+.cta:hover{filter:brightness(1.1)}
 
-  dlg.addEventListener('close', closeVideo);
-</script>
+/* policies */
+.pol{border-bottom:1px solid var(--line)}
+.pol:first-of-type{border-top:1px solid var(--line)}
+.pol summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;padding:16px 2px;font-size:20px;font-weight:600}
+.pol summary::-webkit-details-marker{display:none}
+.pol summary::after{content:"+";font-weight:400;color:var(--mute);font-size:24px;line-height:1}
+.pol[open] summary::after{content:"−"}
+.pol-b{padding:0 2px 16px;color:var(--ink-2);max-width:62em}
+.pol-b p{margin:0 0 12px}
 
+footer{color:#9aa3ae;font-size:17px;padding:16px 0 48px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+footer a{color:#46e0c6}
+
+#videoDialog{inset:0 0 0 auto;width:min(720px,94vw);height:100dvh;max-height:100dvh;margin:0;padding:0;border:0;background:#0f151e;color:#eef2f7}
+#videoDialog::backdrop{background:rgba(0,0,0,.6)}
+.vd-head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #28323f;font-size:18px}
+.vd-x{appearance:none;border:1px solid #28323f;background:#141c27;color:#eef2f7;width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:16px}
+#player{display:block;width:100%;background:#000}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media (max-width:1060px){.nav .right a{display:none}.projs{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:860px){
+  .two{grid-template-columns:minmax(0,1fr);gap:24px}
+  .obj{grid-template-columns:minmax(0,1fr)}
+  .card{padding:28px 24px 30px;border-radius:18px}
+  .sched{table-layout:auto}
+  .sched thead{display:none}
+  .sched,.sched tbody,.sched tr,.sched td{display:block;width:100%}
+  .sched td.wk{display:none}
+  .sched tr.r{padding:14px 12px;border-bottom:1px solid var(--line);box-shadow:inset 5px 0 0 var(--pc)}
+  .sched tr.r td{padding:0 0 0 6px;border:0;text-align:left}
+  .sched tbody{border-top:0;display:block;margin-top:24px}
+  .sched tr[data-kind=off]{background:var(--off)}
+  .sched tr[data-kind=exam]{background:var(--exam)}
+  .sched td.d{margin-bottom:6px}
+  .sched td.d b{display:inline;margin-right:6px}
+  .sched .wkm{display:inline;margin-left:8px;color:var(--pc);font-weight:700}
+  .sched td.nt{margin-top:8px}
+  .sched tr.part td{padding:16px 8px}
+}
+@media (max-width:640px){
+  body{font-size:18px}
+  .nav-in{flex-wrap:wrap;gap:8px 16px;padding-top:10px;padding-bottom:10px}
+  .nav ul{order:3;width:100%;gap:2px 20px}
+  .nav ul a{font-size:17px}
+  .nav .right{margin-left:auto}
+  .nav{position:relative}
+  
+  .banner .wrap{padding-top:40px;padding-bottom:40px}
+  .kicker{font-size:18px;margin-bottom:24px}
+  .card{padding:24px 18px 26px}
+  .card>h2{font-size:27px}
+  .facts{grid-template-columns:minmax(0,1fr);gap:2px}
+  .facts dd{margin-bottom:12px}
+  .sr2{grid-template-columns:minmax(0,1fr);gap:0}
+  .sr2 dt{margin-top:6px}
+  .tbl.ins thead{display:none}
+  .tbl.ins tr,.tbl.ins td{display:block;width:100%}
+  .tbl.ins tr{padding:10px 0;border-bottom:1px solid var(--line)}
+  .tbl.ins td{border:0;padding:2px 0}
+}
+.tgl .sun{display:none}:root[data-theme=light] .tgl .sun{display:block}:root[data-theme=light] .tgl .moon{display:none}</style>
+</head>
 <body>
+<a class="skip" href="#schedule">Skip to the schedule</a>
+<header class="nav"><div class="wrap nav-in">
+  <a class="brand" href="#top"><img src="figure/tux.png" alt="">COP 4610</a>
+  <ul><li><a href="#schedule">Schedule</a></li><li><a href="#projects">Projects</a></li><li><a href="#syllabus">Syllabus</a></li><li><a href="#policies">Policies</a></li></ul>
+  <div class="right"><a href="https://codespaces.new/FSU-COP4610-S27/in-class-code?ref=main" target="_blank" rel="noopener">Codespaces ↗</a><button class="tgl" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to light theme"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z"/></svg></button></div>
+</div></header>
 
-    <div class="container">
-        <h1><i class="fas fa-laptop-code"></i> COP 4610 Operating Systems - Spring 2027</h1>
+<section class="banner" id="top" aria-labelledby="h1">
+  <div class="wrap">
+    <p class="kicker">FSU COP 4610 · Spring 2027</p>
+    <h1 id="h1"><span class="sw-s">Operating</span><span class="sw-l">Systems</span><span class="sw-s">in the Age of</span><span class="sw-m">Agentic AI</span></h1>
+  </div>
+</section>
 
-        <h2><i class="fas fa-info-circle"></i> Lecture</h2>
-        <ul class="indented">
-            <li><i class="fas fa-chalkboard-teacher"></i> <strong>Instructor:</strong> Dr. Xin Liu</li>
-            <li><i class="fas fa-map-marker-alt"></i> <strong>Lecture Room:</strong> BEL (Bellamy Building) 0021</li>
-            <li><i class="fas fa-calendar-alt"></i> <strong>Lecture Times:</strong> Monday, Wednesday, 1:20 p.m. - 2:35 p.m.</li>
-            <li><i class="fas fa-envelope"></i> <strong>Email:</strong> <a href="mailto:xliu15@fsu.edu">xliu15@fsu.edu</a></li>
-            <li>    
-                <i class="fas fa-clock"></i> 
-                <strong>Office Hours:</strong> <span style="color: #ff4500; font-weight: bold; background-color: #f0f0f0; padding: 2px 5px; border-radius: 3px;">Monday, Wednesday, 4:00 p.m. - 5:00 p.m. </span>
-                <div style="margin-left: 150px;">Available via Zoom (Appointment Required).
-                </div>
-            </li>
-            <li><i class="fas fa-map-marker-alt"></i> <strong>Office:</strong> James Jay Love Building, 160</li>
-        </ul>
-
-        <!-- <h2><i class="fas fa-user"></i> Instructor Information</h2>
-        <ul class="indented"></ul> -->
-
-        <h2><i class="fas fa-user-graduate"></i> Recitation</h2>
-        <ul class="indented">
-            <li><i class="fas fa-map-marker-alt"></i> <strong>Recitation Room:</strong> HWC 2401</li>
-            <li><i class="fas fa-calendar-alt"></i> <strong>Recitation Time:</strong> <span style="color: #ff4500; font-weight: bold; background-color: #f0f0f0; padding: 2px 5px; border-radius: 3px;">Friday, 1:20 p.m. - 2:10 p.m.</span> (Sections 0002 and 0008 meet together)</li>
-            <li><i class="fas fa-user"></i> <strong>Teaching Assistant:</strong> TBD</li>
-            <!-- <li><i class="fas fa-envelope"></i> <strong>Email:</strong> <a href="mailto:mtnguyen@fsu.edu">TBA</a></li> -->
-            <!-- <li> <i class="fas fa-clock"></i>  <strong>Office Hours:</strong> <span style="color: #ff4500; font-weight: bold; background-color: #f0f0f0; padding: 2px 5px; border-radius: 3px;">Tuesday, 1:00 p.m. – 4:00 p.m.</span> and <span style="color: #ff4500; font-weight: bold; background-color: #f0f0f0; padding: 2px 5px; border-radius: 3px;">Friday, 1:00 p.m. – 4:00 p.m.</span></li> -->
-            <!-- <li><i class="fas fa-map-marker-alt"></i> <strong>Office:</strong> James Jay Love Building, Major Lab</li> -->
-        </ul>
-
-        <h2><i class="fas fa-bullseye"></i> Course Objectives</h2>
-<ul class="indented">
-    <li><i class="fas fa-dot-circle"></i> <strong>Fundamental Understanding of Operating System Concepts:</strong>
-        <ul class="indented">
-            <li><i class="fas fa-check-circle"></i> <strong>Virtualization:</strong> Understand how operating systems virtualize the CPU (processes, scheduling) and memory (address spaces, paging, segmentation, caching, TLBs) to enable secure and concurrent execution.</li>
-            <li><i class="fas fa-check-circle"></i> <strong>Concurrency:</strong> Learn thread-based programming, synchronization primitives (locks, semaphores, condition variables), and identify common concurrency bugs such as data races and deadlocks.</li>
-            <li><i class="fas fa-check-circle"></i> <strong>Persistence:</strong> Study file systems, I/O management, and reliability techniques for managing disk-based storage.</li>
-        </ul>
-    </li>
-    <li><i class="fas fa-dot-circle"></i> <strong>Low-Level System Programming Proficiency:</strong>
-        <ul class="indented">
-            <li><i class="fas fa-check-circle"></i> <strong>C Programming:</strong> Gain fluency in writing C programs to interact with OS-level APIs and perform low-level memory operations.</li>
-            <li><i class="fas fa-check-circle"></i> <strong>UNIX/Linux System Calls:</strong> Use system calls to create/manage processes, memory, and file descriptors.</li>
-            <li><i class="fas fa-check-circle"></i> <strong>Binary Analysis & Reverse Engineering:</strong> Understand ELF binaries, linking/loading, and security vulnerabilities like buffer overflows and return-to-libc attacks.</li>
-        </ul>
-    </li>
-    <li><i class="fas fa-dot-circle"></i> <strong>Practical Application and Problem-Solving:</strong>
-        <ul class="indented">
-            <li><i class="fas fa-check-circle"></i> <strong>Hands-on Implementation:</strong> Complete programming assignments that involve building or modifying operating system components.</li>
-            <li><i class="fas fa-check-circle"></i> <strong>Debugging and Troubleshooting:</strong> Identify and resolve issues in system-level code, especially concurrency-related bugs.</li>
-            <li><i class="fas fa-check-circle"></i> <strong>Understanding System Internals:</strong> Analyze OS design and its impact on performance and security.</li>
-        </ul>
-    </li>
-    <li><i class="fas fa-dot-circle"></i> <strong>Secondary Course Objectives:</strong>
-        <ul class="indented">
-            <li><i class="fas fa-check-circle"></i> <strong>Hardware-Software Interface:</strong> Explore how OS uses hardware features (e.g., MMU, DMA) for resource management.</li>
-            <li><i class="fas fa-check-circle"></i> <strong>Command-Line Tools and Scripting:</strong> Become proficient in shell scripting and using UNIX tools for automation and debugging.</li>
-            <li><i class="fas fa-check-circle"></i> <strong>Security Implications:</strong> Identify OS-level vulnerabilities (e.g., buffer overflows, Meltdown/Spectre).</li>
-            <li><i class="fas fa-check-circle"></i> <strong>Modern OS Context:</strong> Relate OS principles to real-world systems like data centers, HPC platforms, and AI servers.</li>
-        </ul>
-    </li>
-</ul>
-
-
-
-        <h2><i class="fas fa-book-open"></i> Prerequisites</h2>
-        <ul class="indented">      
-            <li><i class="fas fa-microchip"></i> <strong>CDA 3100:</strong> Understanding of computer organization.</li>
-            <li><i class="fas fa-code"></i> <strong>COP 4530:</strong> Understanding of data structures.</li>
-        </ul>
-
-        <h2><i class="fas fa-file-alt"></i> Course Material</h2>
-        <ul class="indented">
-            
-            <li><i class="fas fa-book"></i> <strong>Primary Textbook:</strong> Remzi H. Arpaci-Dusseau and Andrea C. Arpaci-Dusseau, <em><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/" target="_blank" rel="noopener">Operating Systems: Three Easy Pieces</a></em> (free online).</li>
-            <li><i class="fas fa-book"></i> <strong>Secondary Textbook:</strong> Abraham Silberschatz, Peter B. Galvin, and Greg Gagne, <em>Operating System Concepts</em>, 10th edition, Wiley (ISBN 9781119320913).</li>
-            <li><i class="fas fa-chalkboard"></i> <strong>Slides and Codes:</strong> Available directly on this website. Many slides and demos are adapted and translated from Prof. Yanyan Jiang's <em><a href="https://jyywiki.cn/" target="_blank" rel="noopener">Operating Systems</a></em> course at Nanjing University, licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>.</li>
-        </ul>
-
-        <h2><i class="fas fa-desktop"></i> Computer Accounts</h2>
-        <ul class="indented">
-            <li><i class="fab fa-github"></i> You will need a <strong>GitHub account</strong> to access course assignments and use GitHub Codespaces.</li>
-            <li><i class="fas fa-code"></i> <a href="https://codespaces.new/FSU-COP4610-S27/in-class-code?ref=main" target="_blank" rel="noopener" style="display:inline-block; padding:6px 16px; font-weight:700; background:#2ea043; color:#ffffff; text-decoration:none; border-radius:8px;">Open the in-class code in GitHub Codespaces</a></li>
-            <li><i class="fas fa-graduation-cap"></i> It is strongly recommended to apply for the <a href="https://education.github.com/pack" target="_blank" rel="noopener">GitHub Student Developer Pack</a> to access free credits for Codespaces and other developer tools.</li>
-            <li><i class="fas fa-envelope"></i> You will need a <strong>my.fsu.edu</strong> account for receiving class emails. For more information, visit: 
-                <a href="https://servicecenter.fsu.edu/s/article/Email-Account-Management-Information2" target="_blank" rel="noopener">https://servicecenter.fsu.edu/s/article/Email-Account-Management-Information2</a>.
-            </li>
-        </ul>
-
-
-        <h2><i class="fas fa-tasks"></i> Your Responsibilities</h2>
-        <ul class="indented">
-            <li><i class="fas fa-globe"></i> Check the course website and your email account regularly.</li>
-            <li><i class="fas fa-book-reader"></i> Understand the lecture slides and reading assignments.</li>
-            <li><i class="fas fa-shield-alt"></i> Uphold academic honesty in completing your assignments, projects, and exams.</li>
-            <li><i class="fas fa-clock"></i> Turn in your projects on time.</li>
-            <li><i class="fas fa-user-friends"></i> Attend office hours for extra help, as needed.</li>
-        </ul>
-
-
-
-        <h2><i class="fas fa-calendar-alt"></i> Course Calendar (Tentative)</h2>
-        <table class="table table-bordered">
-            <thead>
-                <tr>
-                    <th style="text-align: center; width: 2%;">Week</th>
-                    <th style="text-align: center; width: 2%;">Date</th>
-                    <th style="text-align: center; width: 63%;">Topic</th>
-                    <th style="text-align: center; width: 32%;">Notes</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr><td colspan="4" style="text-align: center;"><strong>Introduction</strong></td></tr>
-                <tr>
-                    <td rowspan="2" style="text-align: center; vertical-align: middle;">1</td>
-                    <td style="text-align: center; vertical-align: middle;">1/6</br>(W)</td>
-                    <td style="vertical-align: middle;">Course Syllabus <a href="syllabus_cop4610.pdf" target="_blank">[PDF]</a>
-                        </br>L1: Operating Systems in the Age of Agentic AI <a href="l1_intro.html" target="_blank" rel="noopener">[Slides]</a></br>(Why Learn OS in the AI Era, Course Overview, and OS History)
-                    </td>
-                    <td style="text-align: left; vertical-align: middle;">Mandatory first-day attendance.</br><span style="color: red; font-weight: bold;">No-shows will be dropped.</span></td>
-                </tr>
-                <tr>
-                    <td style="text-align: center; vertical-align: middle;">1/8</br>(F)</td>
-                    <td style="vertical-align: middle;">Recitation</td>
-                    <td style="text-align: left; vertical-align: middle;">Proj 1 Released</td>
-                </tr>
-                <tr>
-                    <td rowspan="1" style="text-align: center; vertical-align: middle;">2</td>
-                    <td style="text-align: center; vertical-align: middle;">1/11</br>(M)</td>
-                    <td style="vertical-align: middle;">L2: Hello, OS World! <a href="l2_hello.html" target="_blank" rel="noopener">[Slides]</a><a href="https://github.com/FSU-COP4610-S27/in-class-code" target="_blank" rel="noopener">[Code]</a></br>(Viewing Operating Systems from Multiple Angles)</td>
-                    <td style="text-align: left; vertical-align: middle;">HW 1 Posted on GHC</td>
-                </tr>
-
-                <tr>
-                    <td colspan="4" style="text-align: center;"><strong>Virtualization: Creating a Universe for "Hello World"</strong></td>
-                </tr>
-                <tr>
-                    <td rowspan="1" style="text-align: center; vertical-align: middle;">2</td>
-                    <td style="text-align: center; vertical-align: middle;">1/13</br>(W)</td>
-                    <td style="vertical-align: middle;">L3: Interacting with the OS <a href="l3_interacting.html" target="_blank" rel="noopener">[Slides]</a><a href="https://github.com/FSU-COP4610-S27/in-class-code" target="_blank" rel="noopener">[Code]</a></br>(OS Structure, System Call, Object, File Descriptor, and Pipe)</td>
-                    <td style="text-align: left; vertical-align: middle;"></td>
-                </tr>
-                <tr>
-                    <td rowspan="2" style="text-align: center; vertical-align: middle;">3</td>
-                    <td style="text-align: center; vertical-align: middle;">1/18</br>(M)</td>
-                    <td style="vertical-align: middle;">No class due to Martin Luther King, Jr. Day.</td>
-                    <td style="text-align: left; vertical-align: middle;">HW 1 DDL at 23:59 PM (ET)</br>HW 2 Posted on GHC</td>
-                </tr>
-                <tr>
-                    <td style="text-align: center; vertical-align: middle;">1/20</br>(W)</td>
-                    <td style="vertical-align: middle;">L4: Programs and Processes <a href="l4_process.html" target="_blank" rel="noopener">[Slides]</a><a href="https://github.com/FSU-COP4610-S27/in-class-code" target="_blank" rel="noopener">[Code]</a></br>(Definition, Creation, and Management)</td>
-                    <td style="text-align: left; vertical-align: middle;"></td>
-                </tr>
-                <tr>
-                    <td rowspan="2" style="text-align: center; vertical-align: middle;">4</td>
-                    <td style="text-align: center; vertical-align: middle;">1/25</br>(M)</td>
-                    <td style="vertical-align: middle;">L5: Terminal and UNIX Shell <a href="l5_shell.html" target="_blank" rel="noopener">[Slides]</a><a href="https://github.com/FSU-COP4610-S27/in-class-code" target="_blank" rel="noopener">[Code]</a></br>(Terminal, Sessions and Process Groups, Shell Programming)</td>
-                    <td style="text-align: left; vertical-align: middle;">HW 2 DDL at 23:59 PM (ET)</br>HW 3 Posted on GHC</td>
-                </tr>
-                <tr>
-                    <td style="text-align: center; vertical-align: middle;">1/27</br>(W)</td>
-                    <td style="vertical-align: middle;">L6: Process' Address Space <a href="l6_space.html" target="_blank" rel="noopener">[Slides]</a><a href="https://github.com/FSU-COP4610-S27/in-class-code" target="_blank" rel="noopener">[Code]</a><a href="#" onclick="openVideo('l6_demo.mp4'); return false;">[Demo]</a></br>(Initial State, Management, and Hacking)</td>
-                    <td style="text-align: left; vertical-align: middle;"></td>
-                </tr>
-                <tr>
-                    <td rowspan="2" style="text-align: center; vertical-align: middle;">5</td>
-                    <td style="text-align: center; vertical-align: middle;">2/1</br>(M)</td>
-                    <td style="vertical-align: middle;">L7: Address Translation <a href="l7_translation.html" target="_blank" rel="noopener">[Slides]</a></br>(Protection, Segmentation, and Paging)</td>
-                    <td style="text-align: left; vertical-align: middle;">HW 3 DDL at 23:59 PM (ET)</br>HW 4 Posted on Canvas</td>
-                </tr>
-                <tr>
-                    <td style="text-align: center; vertical-align: middle;">2/3</br>(W)</td>
-                    <td style="vertical-align: middle;">L8: Caching <a href="l8_caching.html" target="_blank" rel="noopener">[Slides]</a><a href="https://github.com/FSU-COP4610-S27/in-class-code" target="_blank" rel="noopener">[Code]</a><br>(Cache Hit/Miss, TLB, Meltdown and Spectre Attack)</td>
-                    <td style="text-align: left; vertical-align: middle;"></td>
-                </tr>
-                <tr>
-                    <td rowspan="2" style="text-align: center; vertical-align: middle;">6</td>
-                    <td style="text-align: center; vertical-align: middle;">2/8</br>(M)</td>
-                    <td style="vertical-align: middle;">L9: Stack <a href="l9_stack.html" target="_blank">[Slides]</a></br>(Stack Layout and Return Address)</td>
-                    <td style="text-align: left; vertical-align: middle;">HW 4 DDL at 23:59 PM (ET)</br>HW 5 Posted on Canvas</td>
-                </tr>
-                <tr>
-                    <td style="text-align: center; vertical-align: middle;">2/10</br>(W)</td>
-                    <td style="vertical-align: middle;">L10: More on Stack <a href="l10_more_on_stack.html" target="_blank">[Slides]</a><a href="https://github.com/FSU-COP4610-S27/in-class-code" target="_blank" rel="noopener">[Code]</a></br>(Shell Code and Buffer Overflow)</td>
-                    <td style="text-align: left; vertical-align: middle;">Proj 1 DDL at 23:59 PM (ET)</td>
-                </tr>
-                <tr>
-                    <td rowspan="3" style="text-align: center; vertical-align: middle;">7</td>
-                    <td style="text-align: center; vertical-align: middle;">2/15</br>(M)</td>
-                    <td style="vertical-align: middle;">L11: ELF, Linking and Loading <a href="l11_elf.html" target="_blank" rel="noopener">[Slides]</a><a href="https://github.com/FSU-COP4610-S27/in-class-code" target="_blank" rel="noopener">[Code]</a></br>(Executable Files, a.out, ELF, Static Linking, and Loaders)</td>
-                    <td style="text-align: left; vertical-align: middle;">HW 5 DDL at 23:59 PM (ET)</br>HW 6 Posted on Canvas/GHC</td>
-                </tr>
-                <tr>
-                    <td style="text-align: center; vertical-align: middle;">2/17</br>(W)</td>
-                    <td style="vertical-align: middle;">L12: libc <a href="l12_libc.html" target="_blank">[Slides]</a><a href="https://github.com/FSU-COP4610-S27/in-class-code" target="_blank" rel="noopener">[Code]</a></br>(Dynamic Linking, GOT, PLT, ret2libc, ROP, GOT Leak)</td>
-                    <td style="text-align: left; vertical-align: middle;"></td>
-                </tr>
-                <tr>
-                    <td style="text-align: center; vertical-align: middle;">2/19</br>(F)</td>
-                    <td style="vertical-align: middle;">Recitation</td>
-                    <td style="text-align: left; vertical-align: middle;">Proj 2 Released</td>
-                </tr>
-                <tr>
-                    <td rowspan="1" style="text-align: center; vertical-align: middle;">8</td>
-                    <td style="text-align: center; vertical-align: middle;">2/22</br>(M)</td>
-                    <td style="vertical-align: middle;">Midterm Exam Review</td>
-                    <td style="text-align: left; vertical-align: middle;">HW 6 DDL at 23:59 PM (ET)</td>
-                </tr>
-
-                <tr><td colspan="4" style="text-align: center;"><strong>Concurrency: Why Doesn't 1+1 Equal 2?</strong></td></tr>
-
-                <tr>
-                    <td rowspan="1" style="text-align: center; vertical-align: middle;">8</td>
-                    <td style="text-align: center; vertical-align: middle;">2/24</br>(W)</td>
-                    <td style="vertical-align: middle;">L13: CPU Scheduling <a href="l13_scheduling.html" target="_blank" rel="noopener">[Slides]</a></br>(Threads, Dispatching, and Scheduling Policies)</td>
-                    <td style="text-align: left; vertical-align: middle;"></td>
-                </tr>
-                <tr>
-                    <td rowspan="2" style="text-align: center; vertical-align: middle;">9</td>
-                    <td style="text-align: center; vertical-align: middle;">3/1</br>(M)</td>
-                    <td style="color: red; font-weight: bold; vertical-align: middle;">Midterm Exam (1:20 p.m. – 2:35 p.m.)</td>
-                    <td style="text-align: left; vertical-align: middle;">HW 7 Posted on Canvas</td>
-                </tr>
-                <tr>
-                    <td style="text-align: center; vertical-align: middle;">3/3</br>(W)</td>
-                    <td style="vertical-align: middle;">L14: Shared-Memory Concurrency <a href="l14_model.html" target="_blank" rel="noopener">[Slides]</a><a href="https://github.com/FSU-COP4610-S27/in-class-code" target="_blank" rel="noopener">[Code]</a><br>(Multithreading Model, Libraries, and Challenges)</td>
-                    <td style="text-align: left; vertical-align: middle;"></td>
-                </tr>
-                <tr>
-                    <td rowspan="2" style="text-align: center; vertical-align: middle;">10</td>
-                    <td style="text-align: center; vertical-align: middle;">3/8</br>(M)</td>
-                    <td style="vertical-align: middle;">L15: Mutual Exclusion <a href="l15_exclusion.html" target="_blank" rel="noopener">[Slides]</a><a href="https://github.com/FSU-COP4610-S27/in-class-code" target="_blank" rel="noopener">[Code]</a></br>(Exclusion, Peterson’s Algorithm)</td>
-                    <td style="text-align: left; vertical-align: middle;">HW 7 DDL at 23:59 PM (ET)</br>HW 8 Posted on Canvas/GHC</td>
-                </tr>
-                <tr>
-                    <td style="text-align: center; vertical-align: middle;">3/10</br>(W)</td>
-                    <td style="vertical-align: middle;">L16: More on Mutual Exclusion <a href="l16_more_exclusion.html" target="_blank" rel="noopener">[Slides]</a><a href="https://github.com/FSU-COP4610-S27/in-class-code" target="_blank" rel="noopener">[Code]</a></br>(Spin Locks, Mutexes, and Futexes)</td>
-                    <td style="text-align: left; vertical-align: middle;"></td>
-                </tr>
-                <tr>
-                    <td style="text-align: center; vertical-align: middle;">–</td>
-                    <td style="text-align: center; vertical-align: middle;">3/15</br>(M)</td>
-                    <td style="vertical-align: middle;">No class due to Spring Break (3/15 – 3/19).</td>
-                    <td style="text-align: left; vertical-align: middle;"></td>
-                </tr>
-                <tr>
-                    <td rowspan="3" style="text-align: center; vertical-align: middle;">11</td>
-                    <td style="text-align: center; vertical-align: middle;">3/22</br>(M)</td>
-                    <td style="vertical-align: middle;">L17: Synchronization <a href="l17_synchronization.html" target="_blank" rel="noopener">[Slides]</a><a href="https://github.com/FSU-COP4610-S27/in-class-code" target="_blank" rel="noopener">[Code]</a><br>(Producer-Consumer, Condition Variables)</td>
-                    <td style="text-align: left; vertical-align: middle;">HW 8 DDL at 23:59 PM (ET)</br>HW 9 Posted on Canvas</td>
-                </tr>
-                <tr>
-                    <td style="text-align: center; vertical-align: middle;">3/24</br>(W)</td>
-                    <td style="vertical-align: middle;">L18: More on Synchronization <a href="l18_more_sync.html" target="_blank" rel="noopener">[Slides]</a><a href="https://github.com/FSU-COP4610-S27/in-class-code" target="_blank" rel="noopener">[Code]</a><br>(Semaphores, Dining Philosophers)</td>
-                    <td style="text-align: left; vertical-align: middle;">Proj 2 DDL at 23:59 PM (ET)</td>
-                </tr>
-                <tr>
-                    <td style="text-align: center; vertical-align: middle;">3/26</br>(F)</td>
-                    <td style="vertical-align: middle;">Recitation</td>
-                    <td style="text-align: left; vertical-align: middle;">Proj 3 Released</td>
-                </tr>
-                <tr>
-                    <td rowspan="2" style="text-align: center; vertical-align: middle;">12</td>
-                    <td style="text-align: center; vertical-align: middle;">3/29</br>(M)</td>
-                    <td style="vertical-align: middle;">L19: Concurrency Bugs and Debugging <a href="l19_bugs.html" target="_blank" rel="noopener">[Slides]</a><a href="https://github.com/FSU-COP4610-S27/in-class-code" target="_blank" rel="noopener">[Code]</a><br>(Deadlocks, Data Races, Atomicity/Ordering Violations)</td>
-                    <td style="text-align: left; vertical-align: middle;">HW 9 DDL at 23:59 PM (ET)</br>HW 10 Posted on Canvas</td>
-                </tr>
-                <tr>
-                    <td style="text-align: center; vertical-align: middle;">3/31</br>(W)</td>
-                    <td style="vertical-align: middle;">L20: Real World Concurrent Programming <a href="l20_realworld.html" target="_blank" rel="noopener">[Slides]</a><a href="https://github.com/FSU-COP4610-S27/in-class-code" target="_blank" rel="noopener">[Code]</a></br>(HPC, Data Center, Web, AI)</td>
-                    <td style="text-align: left; vertical-align: middle;"></td>
-                </tr>
-
-                <tr>
-                    <td colspan="4" style="text-align: center;"><strong>Persistence: Teaching Software to Speak to Hardware</strong></td>
-                </tr>
-                <tr>
-                    <td rowspan="2" style="text-align: center; vertical-align: middle;">13</td>
-                    <td style="text-align: center; vertical-align: middle;">4/5</br>(M)</td>
-                    <td style="vertical-align: middle;">L21: Storage Device and File Systems <a href="l21_storage.html" target="_blank" rel="noopener">[Slides]</a><a href="https://github.com/FSU-COP4610-S27/in-class-code" target="_blank" rel="noopener">[Code]</a></br>(Storage Methods, Abstraction, Sharing, Directory, FAT, ext2)</td>
-                    <td style="text-align: left; vertical-align: middle;">HW 10 DDL at 23:59 PM (ET)</br>HW 11 Posted on Canvas</td>
-                </tr>
-                <tr>
-                    <td style="text-align: center; vertical-align: middle;">4/7</br>(W)</td>
-                    <td style="vertical-align: middle;">L22: Data Reliability and Modern Storage Systems <a href="l22_raid.html" target="_blank" rel="noopener">[Slides]</a><br>(RAID, Crash, FSCK, Journaling, Distributed Storage)</td>
-                    <td style="text-align: left; vertical-align: middle;"></td>
-                </tr>
-                <tr>
-                    <td rowspan="2" style="text-align: center; vertical-align: middle;">14</td>
-                    <td style="text-align: center; vertical-align: middle;">4/12</br>(M)</td>
-                    <td style="vertical-align: middle;">L23: I/O Device <a href="l23_device.html" target="_blank" rel="noopener">[Slides]</a></br>(Interface, Bus, Interrupt, DMA, Heterogeneous Computing)</td>
-                    <td style="text-align: left; vertical-align: middle;">HW 11 DDL at 23:59 PM (ET)</br>HW 12 Posted on Canvas</td>
-                </tr>
-                <tr>
-                    <td style="text-align: center; vertical-align: middle;">4/14</br>(W)</td>
-                    <td style="vertical-align: middle;">L24: Device Driver <a href="l24_driver.html" target="_blank" rel="noopener">[Slides]</a><a href="https://github.com/FSU-COP4610-S27/in-class-code" target="_blank" rel="noopener">[Code]</a></br>(Abstraction, Design, CUDA)</td>
-                    <td style="text-align: left; vertical-align: middle;"></td>
-                </tr>
-                <tr>
-                    <td rowspan="3" style="text-align: center; vertical-align: middle;">15</td>
-                    <td style="text-align: center; vertical-align: middle;">4/19</br>(M)</td>
-                    <td style="vertical-align: middle;">L25: What Makes Android a Good OS? <a href="l25_android.html" target="_blank" rel="noopener">[Slides]</a><a href="https://github.com/FSU-COP4610-S27/in-class-code" target="_blank" rel="noopener">[Code]</a></br>(Code from Classroom to Global Stage)</br>Final Exam Review</td>
-                    <td style="text-align: left; vertical-align: middle;">HW 12 DDL at 23:59 PM (ET)</td>
-                </tr>
-                <tr>
-                    <td style="text-align: center; vertical-align: middle;">4/21</br>(W)</td>
-                    <td style="vertical-align: middle;">No Class (End-of-Semester Preparation).</td>
-                    <td style="text-align: left; vertical-align: middle;"></td>
-                </tr>
-                <tr>
-                    <td style="text-align: center; vertical-align: middle;">4/23</br>(F)</td>
-                    <td style="vertical-align: middle;">Recitation</td>
-                    <td style="text-align: left; vertical-align: middle;">Proj 3 DDL at 23:59 PM (ET)</td>
-                </tr>
-                <tr>
-                    <td rowspan="2" style="text-align: center; vertical-align: middle;">16</td>
-                    <td style="text-align: center; vertical-align: middle;">4/26</br>(M)</td>
-                    <td style="vertical-align: middle;">No Class Due to Final Examination Week.</td>
-                    <td style="text-align: left; vertical-align: middle;"></td>
-                </tr>
-                <tr>
-                    <td style="text-align: center; vertical-align: middle;">4/28</br>(W)</td>
-                    <td>
-                        <span style="color: red; font-weight: bold;">Final Exam (12:30 p.m. – 2:30 p.m.)</span><br>
-                        <span style="color: red; font-weight: bold; animation: blink 1s infinite;">
-                        <span style="font-size: larger;">NO MAKE-UPs</span>
-                        </span>
-                    </td>
-                    <td style="text-align: left; vertical-align: middle;"></td>
-                </tr>
-            </tbody>
-        </table>
-
-        <h2><i class="fas fa-graduation-cap"></i> Grading Policy</h2>
-        <ul class="indented">
-            <li><i class="fas fa-pencil-alt"></i> <strong>In-Class Quizzes:</strong> 7%</li>
-            <li><i class="fas fa-pencil-alt"></i> <strong>HW Assignments:</strong> 28%</li>
-            <li><i class="fas fa-clipboard-list"></i> <strong>Exams (2 total):</strong> 30%</li>
-            <li><i class="fas fa-project-diagram"></i> <strong>Projects (3 total):</strong> 35%</li>
-        </ul>
-
-
-        <ul style="margin-left: 50px; list-style-type: disc;">
-            <li>Assignments consist of short-answer questions, essays, or problems. The purpose of these assignments is to prepare you for exams.</li>
-            <li>On exams, 80% of the questions asked will be based on lecture materials, assignments, and projects; 20% of the questions will test your ability to apply various principles learned in the class.</li>
-            <li>The midterm exam will cover the course content related to process management, while the final exam will cover memory, file and network management.</li>
-            <li>There will be three increasingly challenging projects due during this course. You are expected to work in teams of two to three people. For both HW and projects, if you receive help from others, or if you find helpful information from various sources, please include appropriate acknowledgements.</li>
-        </ul>
-
-
-        <h2><i class="fas fa-gavel"></i> Course Policies</h2>
-
-        <h3><i class="fas fa-exclamation-circle"></i> Missed Exam Policy</h3>
-        <p style="margin-left: 25px;">Unexcused missed exams and HW will be given a grade of 0. See the University Attendance Policy for a discussion of valid reasons to excuse absences (<a href="https://registrar.fsu.edu/bulletin/graduate/information/academic_regulations/" target="_blank" rel="noopener">https://registrar.fsu.edu/bulletin/graduate/information/academic_regulations/</a>).</p>
-
-        <h3><i class="fas fa-info-circle"></i> Grade of “I” Policy</h3>
-        <p style="margin-left: 25px;">Incomplete (“I”) grades should be recorded only in exceptional cases when a student, who has completed a substantial portion of the course and who is otherwise passing, is unable to complete a well-defined portion of a course for reasons beyond the student’s control. Students in these circumstances must petition the instructor and should be prepared to present documentation that substantiates their case.</p>
-
-
-        <h3><i class="fas fa-user-check"></i> University Attendance Policy</h3>
-        <p style="margin-left: 25px;">Excused absences include documented illness, deaths in the family and other documented crises, call to active military duty or jury duty, religious holy days, and official University activities. These absences will be accommodated in a way that does not arbitrarily penalize students who have a valid excuse. Consideration will also be given to students whose dependent children experience serious illness.</p>
-
-        <h3><i class="fas fa-balance-scale"></i> Academic Honor Policy</h3>
-        <p style="margin-left: 25px;">The Florida State University Academic Honor Policy outlines the University's expectations for the integrity of students' academic work, the procedures for resolving alleged violations of those expectations, and the rights and responsibilities of students and faculty members throughout the process. Students are responsible for reading the Academic Honor Policy and for living up to their pledge to "...be honest and truthful and...[to] strive for personal and institutional integrity at Florida State University." (Florida State University Academic Honor Policy, found at <a href="http://fda.fsu.edu/Academics/Academic-Honor-Policy" target="_blank" rel="noopener">http://fda.fsu.edu/Academics/Academic-Honor-Policy</a>).
-        <p>
-        <p style="margin-left: 25px;">For this course, in particular, every student must complete his/her assignments, quizzes, and exams independently. Showing your work to your peers or making it accessible to them is considered academic dishonesty. You are responsible for ensuring that your work is adequately protected and not accessible to others.
-        </p>
-
-
-        <h3><i class="fas fa-universal-access"></i> Americans with Disabilities Act</h3>
-        <p style="margin-left: 25px;">Students with disabilities needing academic accommodation should: 
-            <ol>
-                <li>Register with and provide documentation to the Student Disability Resource Center (SDRC).</li>
-                <li>Bring a letter to the instructor indicating the need for accommodation and the specific type required.</li>
-            </ol>
-        </p>
-        <p style="margin-left: 25px;">Please note that instructors cannot provide classroom accommodations until appropriate verification from the SDRC has been received. This syllabus and other class materials are available in alternative formats upon request. 
-        </p>
-        <p style="margin-left: 25px;">For more information about services available to FSU students with disabilities, please contact the SDRC:
-            <br><strong>Address:</strong> 874 Traditions Way, 108 Student Services Building, Florida State University, Tallahassee, FL 32306-4167
-            <br><strong>Phone:</strong> (850) 644-9566 (voice), (850) 644-8504 (TDD)
-            <br><strong>Email:</strong> <a href="mailto:sdrc@admin.fsu.edu">sdrc@admin.fsu.edu</a>
-            <br><strong>Website:</strong> <a href="http://www.disabilitycenter.fsu.edu" target="_blank" rel="noopener">http://www.disabilitycenter.fsu.edu</a>
-        </p>
-
-        <h3><i class="fas fa-heartbeat"></i> Confidential Campus Resources</h3>
-        <p style="margin-left: 25px;">Various centers and programs are available to assist students with navigating stressors that might impact academic success. These include the following:</p>
-        <ul style="margin-left: 50px;">
-            <li><strong>Victim Advocate Program:</strong> University Center A, Room 4100, (850) 644-7161, Available 24/7/365, Office Hours: M-F 8-5, <a href="https://dsst.fsu.edu/vap" target="_blank" rel="noopener">https://dsst.fsu.edu/vap</a></li>
-            <li><strong>University Counseling Center:</strong> Askew Student Life Center, 2nd Floor, 942 Learning Way. (850) 644-8255, <a href="https://counseling.fsu.edu/" target="_blank" rel="noopener">https://counseling.fsu.edu/</a></li>
-            <li><strong>University Health Services:</strong> Health and Wellness Center, (850) 644-6230, <a href="https://uhs.fsu.edu/" target="_blank" rel="noopener">https://uhs.fsu.edu/</a></li>
-        </ul>
-
-        <h3><i class="fas fa-graduation-cap"></i> Free Tutoring from FSU</h3>
-        <p style="margin-left: 25px;">On-campus tutoring and writing assistance is available for many courses at Florida State University. For more information, visit the Academic Center for Excellence (ACE) Tutoring Services’ comprehensive list of on-campus tutoring options at <a href="http://ace.fsu.edu/tutoring" target="_blank" rel="noopener">http://ace.fsu.edu/tutoring</a> or contact <a href="mailto:tutor@fsu.edu">tutor@fsu.edu</a>. High-quality tutoring is available by appointment and on a walk-in basis. These services are offered by tutors trained to encourage the highest level of individual academic success while upholding personal academic integrity.</p>
-
-        <h3><i class="fas fa-hourglass-half"></i> Late Policy and Make-up Exams</h3>
-        <ul style="margin-left: 50px; list-style-type: disc;">
-            <li>Late assignments will not ordinarily be accepted. If, for some compelling reason, you cannot hand in an assignment on time, please contact the instructor as far in advance as possible.</li>
-            <li>No credit will be given to late course projects.</li>
-            <li>No make-up exams (except under extremely unusual circumstances).</li>
-        </ul>
-
-
-        <h3><i class="fas fa-exclamation-circle"></i> Syllabus Change Policy</h3>
-        <p style="margin-left: 25px;">Except for changes that substantially affect the implementation of the evaluation (grading) statement, this syllabus is a guide for the course and is subject to change with advance notice.</p>
+<main class="wrap">
+  <section class="card" aria-labelledby="h-about">
+    <h2 id="h-about">COP 4610 Operating Systems - Spring 2027</h2>
+    <div class="two">
+      <dl class="facts">
+        <dt><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/></svg>Lecture:</dt><dd>Monday, Wednesday, 1:20 p.m. - 2:35 p.m.</dd>
+        <dt><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Location:</dt><dd>BEL (Bellamy Building) 0021</dd>
+        <dt><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.4 3-5.2 6-5.2s5.4 1.8 6 5.2"/><path d="M16 5.2a3 3 0 0 1 0 5.6M18 13.9c1.7.6 2.8 2.3 3.1 5.1"/></svg>Recitation:</dt><dd>Friday, 1:20 p.m. - 2:10 p.m., HWC 2401<small>Sections 0002 and 0008 meet together.</small></dd>
+        <dt><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5"/></svg>Textbook:</dt><dd><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/" target="_blank" rel="noopener">Operating Systems: Three Easy Pieces</a> (free online)</dd>
+        <dt><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>Syllabus:</dt><dd><a href="syllabus_cop4610.pdf" target="_blank" rel="noopener">syllabus_cop4610.pdf</a></dd>
+        <dt><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg>Code:</dt><dd><a href="https://github.com/FSU-COP4610-S27/in-class-code" target="_blank" rel="noopener">In-class code on GitHub</a></dd>
+      </dl>
     </div>
 
+    <h3>Instructor</h3>
+    <table class="tbl ins"><thead><tr><th>Name</th><th>Office Hours</th><th>Location</th></tr></thead><tbody>
+      <tr><td>Dr. Xin Liu<br><a href="mailto:xliu15@fsu.edu">xliu15@fsu.edu</a></td><td>Monday, Wednesday, 4:00 p.m. - 5:00 p.m.<br>Available via Zoom (Appointment Required).</td><td>James Jay Love Building, 160</td></tr>
+    </tbody></table>
+    <h3>Recitation</h3>
+    <table class="tbl ins"><thead><tr><th>Section</th><th>Friday</th><th>Room</th></tr></thead><tbody>
+      <tr><td>Sections 0002 and 0008</td><td>1:20 p.m. - 2:10 p.m.</td><td>HWC 2401</td></tr>
+      <tr><td>Teaching Assistant</td><td>TBD</td><td></td></tr>
+    </tbody></table>
+  </section>
+
+  <section class="card" id="schedule" aria-labelledby="h-cal">
+    <h2 id="h-cal"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Course Calendar</h2>
+    <p class="calnote">Term dates follow the FSU Registrar. Homework deadlines are 11:59 p.m. ET. <a href="https://registrar.fsu.edu/spring-2027-academic-calendar">Academic calendar</a> · <a href="https://registrar.fsu.edu/spring-2027-examination-schedule">Exam schedule</a></p>
+    <table class="sched"><thead><tr><th class="wk">Week</th><th class="d">Date</th><th>Topic</th><th class="nt">Notes</th></tr></thead><tbody id="part-intro"><tr class="part"><td colspan="4"><h3>Introduction</h3><span>Why Learn OS in the AI Era</span></td></tr><tr class="r" data-date="2027-01-06" data-kind="lecture" data-part="intro" data-title="L1 · Operating Systems in the Age of Agentic AI" data-wk="1" id="d-2027-01-06"><td class="wk" rowspan="2">1</td><td class="d"><b>Jan 6</b>(Wed)<span class="wkm">Week 1</span></td><td class="tc"><span class="sy">Course Syllabus <a class="lk2" href="syllabus_cop4610.pdf" rel="noopener" target="_blank">[PDF]</a></span><span class="t">L1: Operating Systems in the Age of Agentic AI <a class="lk2" href="l1_intro.html" rel="noopener" target="_blank">[Slides]</a></span><span class="tp">(Why Learn OS in the AI Era, Course Overview, and OS History)</span></td><td class="nt"><span class="nt-info">Mandatory first-day attendance.</span><span class="nt-warn">No-shows will be dropped.</span></td></tr><tr class="r" data-date="2027-01-08" data-kind="rec" data-part="intro" data-title="Recitation" data-wk="1" id="d-2027-01-08"><td class="d"><b>Jan 8</b>(Fri)<span class="wkm">Week 1</span></td><td class="tc"><span class="t">Recitation</span></td><td class="nt"><span class="nt-out" data-ev="out" data-what="Proj 1"><a href="projects/p1.html">Proj 1</a> Released</span></td></tr></tbody><tbody id="part-virt"><tr class="part"><td colspan="4"><h3>Virtualization</h3><span>Creating a Universe for "Hello World"</span></td></tr><tr class="r" data-date="2027-01-11" data-kind="lecture" data-part="virt" data-title="L2 · Hello, OS World!" data-wk="2" id="d-2027-01-11"><td class="wk" rowspan="2">2</td><td class="d"><b>Jan 11</b>(Mon)<span class="wkm">Week 2</span></td><td class="tc"><span class="t">L2: Hello, OS World! <a class="lk2" href="l2_hello.html" rel="noopener" target="_blank">[Slides]</a> <a class="lk2" href="https://github.com/FSU-COP4610-S27/in-class-code" rel="noopener" target="_blank">[Code]</a></span><span class="tp">(Viewing Operating Systems from Multiple Angles)</span></td><td class="nt"><span class="nt-out" data-ev="out" data-what="HW 1"><a href="homework/hw1_agents.html">HW 1 (agent team)</a> Posted on GHC</span></td></tr><tr class="r" data-date="2027-01-13" data-kind="lecture" data-part="virt" data-title="L3 · Interacting with the OS" data-wk="2" id="d-2027-01-13"><td class="d"><b>Jan 13</b>(Wed)<span class="wkm">Week 2</span></td><td class="tc"><span class="t">L3: Interacting with the OS <a class="lk2" href="l3_interacting.html" rel="noopener" target="_blank">[Slides]</a> <a class="lk2" href="https://github.com/FSU-COP4610-S27/in-class-code" rel="noopener" target="_blank">[Code]</a></span><span class="tp">(OS Structure, System Call, Object, File Descriptor, and Pipe)</span></td><td class="nt"></td></tr><tr class="r" data-date="2027-01-18" data-kind="off" data-part="virt" data-title="No class due to Martin Luther King, Jr. Day." data-wk="3" id="d-2027-01-18"><td class="wk" rowspan="2">3</td><td class="d"><b>Jan 18</b>(Mon)<span class="wkm">Week 3</span></td><td class="tc"><span class="t">No class due to Martin Luther King, Jr. Day.</span></td><td class="nt"><span class="nt-due" data-ev="due" data-what="HW 1">HW 1 DDL at 23:59 PM (ET)</span><span class="nt-out" data-ev="out" data-what="HW 2">HW 2 Posted on GHC</span></td></tr><tr class="r" data-date="2027-01-20" data-kind="lecture" data-part="virt" data-title="L4 · Programs and Processes" data-wk="3" id="d-2027-01-20"><td class="d"><b>Jan 20</b>(Wed)<span class="wkm">Week 3</span></td><td class="tc"><span class="t">L4: Programs and Processes <a class="lk2" href="l4_process.html" rel="noopener" target="_blank">[Slides]</a> <a class="lk2" href="https://github.com/FSU-COP4610-S27/in-class-code" rel="noopener" target="_blank">[Code]</a></span><span class="tp">(Definition, Creation, and Management)</span></td><td class="nt"></td></tr><tr class="r" data-date="2027-01-25" data-kind="lecture" data-part="virt" data-title="L5 · Terminal and UNIX Shell" data-wk="4" id="d-2027-01-25"><td class="wk" rowspan="2">4</td><td class="d"><b>Jan 25</b>(Mon)<span class="wkm">Week 4</span></td><td class="tc"><span class="t">L5: Terminal and UNIX Shell <a class="lk2" href="l5_shell.html" rel="noopener" target="_blank">[Slides]</a> <a class="lk2" href="https://github.com/FSU-COP4610-S27/in-class-code" rel="noopener" target="_blank">[Code]</a></span><span class="tp">(Terminal, Sessions and Process Groups, Shell Programming)</span></td><td class="nt"><span class="nt-due" data-ev="due" data-what="HW 2">HW 2 DDL at 23:59 PM (ET)</span><span class="nt-out" data-ev="out" data-what="HW 3">HW 3 Posted on GHC</span></td></tr><tr class="r" data-date="2027-01-27" data-kind="lecture" data-part="virt" data-title="L6 · Process' Address Space" data-wk="4" id="d-2027-01-27"><td class="d"><b>Jan 27</b>(Wed)<span class="wkm">Week 4</span></td><td class="tc"><span class="t">L6: Process' Address Space <a class="lk2" href="l6_space.html" rel="noopener" target="_blank">[Slides]</a> <a class="lk2" href="https://github.com/FSU-COP4610-S27/in-class-code" rel="noopener" target="_blank">[Code]</a> <a class="lk2" href="l6_demo.mp4" onclick="openVideo(this.href); return false;">[Demo]</a></span><span class="tp">(Initial State, Management, and Hacking)</span></td><td class="nt"></td></tr><tr class="r" data-date="2027-02-01" data-kind="lecture" data-part="virt" data-title="L7 · Address Translation" data-wk="5" id="d-2027-02-01"><td class="wk" rowspan="2">5</td><td class="d"><b>Feb 1</b>(Mon)<span class="wkm">Week 5</span></td><td class="tc"><span class="t">L7: Address Translation <a class="lk2" href="l7_translation.html" rel="noopener" target="_blank">[Slides]</a></span><span class="tp">(Protection, Segmentation, and Paging)</span></td><td class="nt"><span class="nt-due" data-ev="due" data-what="HW 3">HW 3 DDL at 23:59 PM (ET)</span><span class="nt-out" data-ev="out" data-what="HW 4">HW 4 Posted on Canvas</span></td></tr><tr class="r" data-date="2027-02-03" data-kind="lecture" data-part="virt" data-title="L8 · Caching" data-wk="5" id="d-2027-02-03"><td class="d"><b>Feb 3</b>(Wed)<span class="wkm">Week 5</span></td><td class="tc"><span class="t">L8: Caching <a class="lk2" href="l8_caching.html" rel="noopener" target="_blank">[Slides]</a> <a class="lk2" href="https://github.com/FSU-COP4610-S27/in-class-code" rel="noopener" target="_blank">[Code]</a></span><span class="tp">(Cache Hit/Miss, TLB, Meltdown and Spectre Attack)</span></td><td class="nt"></td></tr></tbody><tbody id="part-conc"><tr class="part"><td colspan="4"><h3>Concurrency</h3><span>Why Doesn't 1+1 Equal 2?</span></td></tr><tr class="r" data-date="2027-02-08" data-kind="lecture" data-part="conc" data-title="L9 · CPU Scheduling" data-wk="6" id="d-2027-02-08"><td class="wk" rowspan="3">6</td><td class="d"><b>Feb 8</b>(Mon)<span class="wkm">Week 6</span></td><td class="tc"><span class="t">L9: CPU Scheduling <a class="lk2" href="l9_scheduling.html" rel="noopener" target="_blank">[Slides]</a></span><span class="tp">(Threads, Dispatching, and Scheduling Policies)</span></td><td class="nt"><span class="nt-due" data-ev="due" data-what="HW 4">HW 4 DDL at 23:59 PM (ET)</span><span class="nt-out" data-ev="out" data-what="HW 5">HW 5 Posted on Canvas</span></td></tr><tr class="r" data-date="2027-02-10" data-kind="lecture" data-part="conc" data-title="L10 · Shared-Memory Concurrency" data-wk="6" id="d-2027-02-10"><td class="d"><b>Feb 10</b>(Wed)<span class="wkm">Week 6</span></td><td class="tc"><span class="t">L10: Shared-Memory Concurrency <a class="lk2" href="l10_model.html" rel="noopener" target="_blank">[Slides]</a> <a class="lk2" href="https://github.com/FSU-COP4610-S27/in-class-code" rel="noopener" target="_blank">[Code]</a></span><span class="tp">(Multithreading Model, Libraries, and Challenges)</span></td><td class="nt"><span class="nt-due" data-ev="due" data-what="Proj 1"><a href="projects/p1.html">Proj 1</a> DDL at 23:59 PM (ET)</span></td></tr><tr class="r" data-date="2027-02-12" data-kind="rec" data-part="conc" data-title="Recitation" data-wk="6" id="d-2027-02-12"><td class="d"><b>Feb 12</b>(Fri)<span class="wkm">Week 6</span></td><td class="tc"><span class="t">Recitation</span></td><td class="nt"><span class="nt-out" data-ev="out" data-what="Proj 2"><a href="projects/p2.html">Proj 2</a> Released</span></td></tr><tr class="r" data-date="2027-02-15" data-kind="lecture" data-part="conc" data-title="L11 · Mutual Exclusion" data-wk="7" id="d-2027-02-15"><td class="wk" rowspan="2">7</td><td class="d"><b>Feb 15</b>(Mon)<span class="wkm">Week 7</span></td><td class="tc"><span class="t">L11: Mutual Exclusion <a class="lk2" href="l11_exclusion.html" rel="noopener" target="_blank">[Slides]</a> <a class="lk2" href="https://github.com/FSU-COP4610-S27/in-class-code" rel="noopener" target="_blank">[Code]</a></span><span class="tp">(Exclusion, Peterson’s Algorithm)</span></td><td class="nt"><span class="nt-due" data-ev="due" data-what="HW 5">HW 5 DDL at 23:59 PM (ET)</span><span class="nt-out" data-ev="out" data-what="HW 6">HW 6 Posted on Canvas/GHC</span></td></tr><tr class="r" data-date="2027-02-17" data-kind="lecture" data-part="conc" data-title="L12 · More on Mutual Exclusion" data-wk="7" id="d-2027-02-17"><td class="d"><b>Feb 17</b>(Wed)<span class="wkm">Week 7</span></td><td class="tc"><span class="t">L12: More on Mutual Exclusion <a class="lk2" href="l12_more_exclusion.html" rel="noopener" target="_blank">[Slides]</a> <a class="lk2" href="https://github.com/FSU-COP4610-S27/in-class-code" rel="noopener" target="_blank">[Code]</a></span><span class="tp">(Spin Locks, Mutexes, and Futexes)</span></td><td class="nt"></td></tr><tr class="r" data-date="2027-02-22" data-kind="lecture" data-part="conc" data-title="L13 · Synchronization" data-wk="8" id="d-2027-02-22"><td class="wk" rowspan="2">8</td><td class="d"><b>Feb 22</b>(Mon)<span class="wkm">Week 8</span></td><td class="tc"><span class="t">L13: Synchronization <a class="lk2" href="l13_synchronization.html" rel="noopener" target="_blank">[Slides]</a> <a class="lk2" href="https://github.com/FSU-COP4610-S27/in-class-code" rel="noopener" target="_blank">[Code]</a></span><span class="tp">(Producer-Consumer, Condition Variables)</span></td><td class="nt"><span class="nt-due" data-ev="due" data-what="HW 6">HW 6 DDL at 23:59 PM (ET)</span></td></tr><tr class="r" data-date="2027-02-24" data-kind="review" data-part="conc" data-title="Midterm Exam Review" data-wk="8" id="d-2027-02-24"><td class="d"><b>Feb 24</b>(Wed)<span class="wkm">Week 8</span></td><td class="tc"><span class="t">Midterm Exam Review</span></td><td class="nt"><span class="nt-info">L01–L13</span></td></tr><tr class="r" data-date="2027-03-01" data-kind="exam" data-part="conc" data-title="Midterm Exam (1:20 p.m. – 2:35 p.m.)" data-wk="9" id="d-2027-03-01"><td class="wk" rowspan="2">9</td><td class="d"><b>Mar 1</b>(Mon)<span class="wkm">Week 9</span></td><td class="tc"><span class="t">Midterm Exam (1:20 p.m. – 2:35 p.m.)</span></td><td class="nt"><span class="nt-out" data-ev="out" data-what="HW 7">HW 7 Posted on Canvas</span><span class="nt-info">L01–L13</span></td></tr><tr class="r" data-date="2027-03-03" data-kind="lecture" data-part="conc" data-title="L14 · More on Synchronization" data-wk="9" id="d-2027-03-03"><td class="d"><b>Mar 3</b>(Wed)<span class="wkm">Week 9</span></td><td class="tc"><span class="t">L14: More on Synchronization <a class="lk2" href="l14_more_sync.html" rel="noopener" target="_blank">[Slides]</a> <a class="lk2" href="https://github.com/FSU-COP4610-S27/in-class-code" rel="noopener" target="_blank">[Code]</a></span><span class="tp">(Semaphores, Dining Philosophers)</span></td><td class="nt"></td></tr><tr class="r" data-date="2027-03-08" data-kind="lecture" data-part="conc" data-title="L15 · Concurrency Bugs and Debugging" data-wk="10" id="d-2027-03-08"><td class="wk" rowspan="3">10</td><td class="d"><b>Mar 8</b>(Mon)<span class="wkm">Week 10</span></td><td class="tc"><span class="t">L15: Concurrency Bugs and Debugging <a class="lk2" href="l15_bugs.html" rel="noopener" target="_blank">[Slides]</a> <a class="lk2" href="https://github.com/FSU-COP4610-S27/in-class-code" rel="noopener" target="_blank">[Code]</a></span><span class="tp">(Deadlocks, Data Races, Atomicity/Ordering Violations)</span></td><td class="nt"><span class="nt-due" data-ev="due" data-what="HW 7">HW 7 DDL at 23:59 PM (ET)</span><span class="nt-out" data-ev="out" data-what="HW 8">HW 8 Posted on Canvas/GHC</span></td></tr><tr class="r" data-date="2027-03-10" data-kind="lecture" data-part="conc" data-title="L16 · AI and Operating Systems" data-wk="10" id="d-2027-03-10"><td class="d"><b>Mar 10</b>(Wed)<span class="wkm">Week 10</span></td><td class="tc"><span class="t">L16: AI and Operating Systems <a class="lk2" href="l16_ai_os.html" rel="noopener" target="_blank">[Slides]</a></span><span class="tp">(Inference on Bare Metal and in the OS, Prefill and Decode)</span><span class="sup">Supplemental: Real World Concurrent Programming <a class="lk2" href="l20_realworld.html" rel="noopener" target="_blank">[Slides]</a> <a class="lk2" href="https://github.com/FSU-COP4610-S27/in-class-code" rel="noopener" target="_blank">[Code]</a></span></td><td class="nt"></td></tr><tr class="r" data-date="2027-03-12" data-kind="rec" data-part="conc" data-title="Recitation" data-wk="10" id="d-2027-03-12"><td class="d"><b>Mar 12</b>(Fri)<span class="wkm">Week 10</span></td><td class="tc"><span class="t">Recitation</span></td><td class="nt"><span class="nt-due" data-ev="due" data-what="Proj 2"><a href="projects/p2.html">Proj 2</a> DDL at 23:59 PM (ET)</span><span class="nt-out" data-ev="out" data-what="Proj 3"><a href="projects/p3.html">Proj 3</a> Released</span></td></tr><tr class="r" data-date="2027-03-15" data-kind="off" data-part="conc" data-title="No class due to Spring Break (3/15 – 3/19)." data-wk="–" id="d-2027-03-15"><td class="wk" rowspan="1">—</td><td class="d"><b>Mar 15</b>(Mon)<span class="wkm">Spring Break</span></td><td class="tc"><span class="t">No class due to Spring Break (3/15 – 3/19).</span></td><td class="nt"></td></tr></tbody><tbody id="part-defn"><tr class="part"><td colspan="4"><h3>Program Internals and Defense</h3></td></tr><tr class="r" data-date="2027-03-22" data-kind="lecture" data-part="defn" data-title="L17 · Stack" data-wk="11" id="d-2027-03-22"><td class="wk" rowspan="2">11</td><td class="d"><b>Mar 22</b>(Mon)<span class="wkm">Week 11</span></td><td class="tc"><span class="t">L17: Stack <a class="lk2" href="l17_stack.html" rel="noopener" target="_blank">[Slides]</a></span><span class="tp">(Stack Layout and Return Address)</span></td><td class="nt"><span class="nt-due" data-ev="due" data-what="HW 8">HW 8 DDL at 23:59 PM (ET)</span><span class="nt-out" data-ev="out" data-what="HW 9">HW 9 Posted on Canvas</span></td></tr><tr class="r" data-date="2027-03-24" data-kind="lecture" data-part="defn" data-title="L18 · More on Stack" data-wk="11" id="d-2027-03-24"><td class="d"><b>Mar 24</b>(Wed)<span class="wkm">Week 11</span></td><td class="tc"><span class="t">L18: More on Stack <a class="lk2" href="l18_more_on_stack.html" rel="noopener" target="_blank">[Slides]</a> <a class="lk2" href="https://github.com/FSU-COP4610-S27/in-class-code" rel="noopener" target="_blank">[Code]</a></span><span class="tp">(Shell Code and Buffer Overflow)</span></td><td class="nt"><span class="nt-info">Case study: gpu-unlock</span></td></tr><tr class="r" data-date="2027-03-29" data-kind="lecture" data-part="defn" data-title="L19 · ELF, Linking and Loading" data-wk="12" id="d-2027-03-29"><td class="wk" rowspan="2">12</td><td class="d"><b>Mar 29</b>(Mon)<span class="wkm">Week 12</span></td><td class="tc"><span class="t">L19: ELF, Linking and Loading <a class="lk2" href="l19_elf.html" rel="noopener" target="_blank">[Slides]</a> <a class="lk2" href="https://github.com/FSU-COP4610-S27/in-class-code" rel="noopener" target="_blank">[Code]</a></span><span class="tp">(Executable Files, a.out, ELF, Static Linking, and Loaders)</span></td><td class="nt"><span class="nt-due" data-ev="due" data-what="HW 9">HW 9 DDL at 23:59 PM (ET)</span><span class="nt-out" data-ev="out" data-what="HW 10">HW 10 Posted on Canvas</span></td></tr><tr class="r" data-date="2027-03-31" data-kind="lecture" data-part="defn" data-title="L20 · libc" data-wk="12" id="d-2027-03-31"><td class="d"><b>Mar 31</b>(Wed)<span class="wkm">Week 12</span></td><td class="tc"><span class="t">L20: libc <a class="lk2" href="l20_libc.html" rel="noopener" target="_blank">[Slides]</a> <a class="lk2" href="https://github.com/FSU-COP4610-S27/in-class-code" rel="noopener" target="_blank">[Code]</a></span><span class="tp">(Dynamic Linking, GOT, PLT, ret2libc, ROP, GOT Leak)</span></td><td class="nt"></td></tr><tr class="r" data-date="2027-04-05" data-kind="lecture" data-part="defn" data-title="L21 · Training a Small Model" data-wk="13" id="d-2027-04-05"><td class="wk" rowspan="1">13</td><td class="d"><b>Apr 5</b>(Mon)<span class="wkm">Week 13</span></td><td class="tc"><span class="t">L21: Training a Small Model <a class="lk2" href="l21_model_training.html" rel="noopener" target="_blank">[Slides]</a></span><span class="tp">(Training and Validation, Weight Export)</span></td><td class="nt"><span class="nt-due" data-ev="due" data-what="HW 10">HW 10 DDL at 23:59 PM (ET)</span><span class="nt-out" data-ev="out" data-what="HW 11">HW 11 Posted on Canvas</span></td></tr></tbody><tbody id="part-pers"><tr class="part"><td colspan="4"><h3>Persistence</h3><span>Teaching Software to Speak to Hardware</span></td></tr><tr class="r" data-date="2027-04-07" data-kind="lecture" data-part="pers" data-title="L22 · I/O Device" data-wk="13" id="d-2027-04-07"><td class="wk" rowspan="1">13</td><td class="d"><b>Apr 7</b>(Wed)<span class="wkm">Week 13</span></td><td class="tc"><span class="t">L22: I/O Device <a class="lk2" href="l22_device.html" rel="noopener" target="_blank">[Slides]</a></span><span class="tp">(Interface, Bus, Interrupt, DMA, Heterogeneous Computing)</span></td><td class="nt"></td></tr><tr class="r" data-date="2027-04-12" data-kind="lecture" data-part="pers" data-title="L23 · Device Driver" data-wk="14" id="d-2027-04-12"><td class="wk" rowspan="2">14</td><td class="d"><b>Apr 12</b>(Mon)<span class="wkm">Week 14</span></td><td class="tc"><span class="t">L23: Device Driver <a class="lk2" href="l23_driver.html" rel="noopener" target="_blank">[Slides]</a> <a class="lk2" href="https://github.com/FSU-COP4610-S27/in-class-code" rel="noopener" target="_blank">[Code]</a></span><span class="tp">(Abstraction, Design, CUDA, KVM)</span></td><td class="nt"><span class="nt-due" data-ev="due" data-what="HW 11">HW 11 DDL at 23:59 PM (ET)</span><span class="nt-out" data-ev="out" data-what="HW 12"><a href="homework/filesystems.html">HW 12 (file systems)</a> Posted on Canvas</span></td></tr><tr class="r" data-date="2027-04-14" data-kind="lecture" data-part="pers" data-title="L24 · File Systems and Crash Recovery" data-wk="14" id="d-2027-04-14"><td class="d"><b>Apr 14</b>(Wed)<span class="wkm">Week 14</span></td><td class="tc"><span class="t">L24: File Systems and Crash Recovery <a class="lk2" href="l24_file_systems.html" rel="noopener" target="_blank">[Slides]</a></span><span class="tp">(File Layout, FAT and ext2, Crash Recovery)</span><span class="sup">Supplemental: Storage Device and File Systems <a class="lk2" href="l21_storage.html" rel="noopener" target="_blank">[Slides]</a> <a class="lk2" href="https://github.com/FSU-COP4610-S27/in-class-code" rel="noopener" target="_blank">[Code]</a></span><span class="sup">Supplemental: Data Reliability and Modern Storage Systems <a class="lk2" href="l22_raid.html" rel="noopener" target="_blank">[Slides]</a></span></td><td class="nt"></td></tr><tr class="r" data-date="2027-04-19" data-kind="lecture" data-part="pers" data-title="L25 · What Makes Android a Good OS?" data-wk="15" id="d-2027-04-19"><td class="wk" rowspan="3">15</td><td class="d"><b>Apr 19</b>(Mon)<span class="wkm">Week 15</span></td><td class="tc"><span class="t">L25: What Makes Android a Good OS? <a class="lk2" href="l25_android.html" rel="noopener" target="_blank">[Slides]</a> <a class="lk2" href="https://github.com/FSU-COP4610-S27/in-class-code" rel="noopener" target="_blank">[Code]</a></span><span class="tp">(Code from Classroom to Global Stage)</span><span class="sup">Final Exam Review</span></td><td class="nt"><span class="nt-due" data-ev="due" data-what="HW 12">HW 12 DDL at 23:59 PM (ET)</span></td></tr><tr class="r" data-date="2027-04-21" data-kind="off" data-part="pers" data-title="No Class (End-of-Semester Preparation)." data-wk="15" id="d-2027-04-21"><td class="d"><b>Apr 21</b>(Wed)<span class="wkm">Week 15</span></td><td class="tc"><span class="t">No Class (End-of-Semester Preparation).</span></td><td class="nt"></td></tr><tr class="r" data-date="2027-04-23" data-kind="rec" data-part="pers" data-title="Recitation" data-wk="15" id="d-2027-04-23"><td class="d"><b>Apr 23</b>(Fri)<span class="wkm">Week 15</span></td><td class="tc"><span class="t">Recitation</span></td><td class="nt"><span class="nt-due" data-ev="due" data-what="Proj 3"><a href="projects/p3.html">Proj 3</a> DDL at 23:59 PM (ET)</span></td></tr><tr class="r" data-date="2027-04-26" data-kind="off" data-part="pers" data-title="No Class Due to Final Examination Week." data-wk="16" id="d-2027-04-26"><td class="wk" rowspan="2">16</td><td class="d"><b>Apr 26</b>(Mon)<span class="wkm">Week 16</span></td><td class="tc"><span class="t">No Class Due to Final Examination Week.</span></td><td class="nt"></td></tr><tr class="r" data-date="2027-04-28" data-kind="exam" data-part="pers" data-title="Final Exam (12:30 p.m. – 2:30 p.m.)" data-wk="16" id="d-2027-04-28"><td class="d"><b>Apr 28</b>(Wed)<span class="wkm">Week 16</span></td><td class="tc"><span class="t">Final Exam (12:30 p.m. – 2:30 p.m.) <span class="alert">NO MAKE-UPs</span></span></td><td class="nt"></td></tr></tbody></table>
+  </section>
+
+  <section class="card" id="projects" aria-labelledby="h-proj">
+    <h2 id="h-proj"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg>Course Projects</h2>
+    <div class="projs"><a class="proj" href="projects/p1.html"><span class="id">P1</span><span class="nm">Inference with Processes</span><span class="dt">Released Jan 8 · Due Feb 10 at 11:59 p.m. ET</span><span class="go">Open P1 →</span></a><a class="proj" href="projects/p2.html"><span class="id">P2</span><span class="nm">Inference with Threads</span><span class="dt">Released Feb 12 · Due Mar 12 at 11:59 p.m. ET</span><span class="go">Open P2 →</span></a><a class="proj" href="projects/p3.html"><span class="id">P3</span><span class="nm">OS Defense or On-Device Inference</span><span class="dt">Released Mar 12 · Due Apr 23 at 11:59 p.m. ET</span><span class="go">Open P3 →</span></a></div>
+  </section>
+
+  <section class="card" id="syllabus" aria-labelledby="h-syl">
+    <h2 id="h-syl"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c2 1.6 4 2.3 6 2.3s4-.7 6-2.3v-5"/></svg>Syllabus</h2>
+    <h3 style="margin-top:0">Course Objectives</h3><div class="obj"><div><h4>Fundamental Understanding of Operating System Concepts</h4><ul class="dots"><li><strong>Virtualization:</strong> Understand how operating systems virtualize the CPU (processes, scheduling) and memory (address spaces, paging, segmentation, caching, TLBs) to enable secure and concurrent execution.</li><li><strong>Concurrency:</strong> Learn thread-based programming, synchronization primitives (locks, semaphores, condition variables), and identify common concurrency bugs such as data races and deadlocks.</li><li><strong>Persistence:</strong> Study file systems, I/O management, and reliability techniques for managing disk-based storage.</li></ul></div><div><h4>Low-Level System Programming Proficiency</h4><ul class="dots"><li><strong>C Programming:</strong> Gain fluency in writing C programs to interact with OS-level APIs and perform low-level memory operations.</li><li><strong>UNIX/Linux System Calls:</strong> Use system calls to create/manage processes, memory, and file descriptors.</li><li><strong>Binary Analysis &amp; Reverse Engineering:</strong> Understand ELF binaries, linking/loading, and security vulnerabilities like buffer overflows and return-to-libc attacks.</li></ul></div><div><h4>Practical Application and Problem-Solving</h4><ul class="dots"><li><strong>Hands-on Implementation:</strong> Complete programming assignments that involve building or modifying operating system components.</li><li><strong>Debugging and Troubleshooting:</strong> Identify and resolve issues in system-level code, especially concurrency-related bugs.</li><li><strong>Understanding System Internals:</strong> Analyze OS design and its impact on performance and security.</li></ul></div><div><h4>Secondary Course Objectives</h4><ul class="dots"><li><strong>Hardware-Software Interface:</strong> Explore how OS uses hardware features (e.g., MMU, DMA) for resource management.</li><li><strong>Command-Line Tools and Scripting:</strong> Become proficient in shell scripting and using UNIX tools for automation and debugging.</li><li><strong>Security Implications:</strong> Identify OS-level vulnerabilities (e.g., buffer overflows, Meltdown/Spectre).</li><li><strong>Modern OS Context:</strong> Relate OS principles to real-world systems like data centers, HPC platforms, and AI servers.</li></ul></div></div><div class="two" style="margin-top:8px"><div><h3>Prerequisites</h3><ul class="dots"><li><strong>CDA 3100:</strong> Understanding of computer organization.</li><li><strong>COP 4530:</strong> Understanding of data structures.</li></ul><h3>Course Material</h3><ul class="dots"><li><strong>Primary Textbook:</strong> Remzi H. Arpaci-Dusseau and Andrea C. Arpaci-Dusseau, <em><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/" target="_blank" rel="noopener">Operating Systems: Three Easy Pieces</a></em> (free online).</li><li><strong>Secondary Textbook:</strong> Abraham Silberschatz, Peter B. Galvin, and Greg Gagne, <em>Operating System Concepts</em>, 10th edition, Wiley (ISBN 9781119320913).</li><li><strong>Slides and Code:</strong> Available directly on this website. Many slides and demos are adapted and translated from Prof. Yanyan Jiang's <em><a href="https://jyywiki.cn/" target="_blank" rel="noopener">Operating Systems</a></em> course at Nanjing University, licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>.</li></ul></div><div><h3>Computer Accounts</h3><ul class="dots"><li>You will need a <strong>GitHub account</strong> to access course assignments and use GitHub Codespaces.</li><li><a class="cta" href="https://codespaces.new/FSU-COP4610-S27/in-class-code?ref=main" target="_blank" rel="noopener">Open the in-class code in GitHub Codespaces</a></li><li>It is strongly recommended to apply for the <a href="https://education.github.com/pack" target="_blank" rel="noopener">GitHub Student Developer Pack</a> to access free credits for Codespaces and other developer tools.</li><li>You will need a <strong>my.fsu.edu</strong> account for receiving class emails. For more information, visit: <a href="https://servicecenter.fsu.edu/s/article/Email-Account-Management-Information2" target="_blank" rel="noopener">https://servicecenter.fsu.edu/s/article/Email-Account-Management-Information2</a>.</li></ul><h3>Your Responsibilities</h3><ul class="dots"><li>Check the course website and your email account regularly.</li><li>Understand the lecture slides and reading assignments.</li><li>Uphold academic honesty in completing your assignments, projects, and exams.</li><li>Turn in your projects on time.</li><li>Attend office hours for extra help, as needed.</li></ul></div></div>
+  </section>
+
+  <section class="card" id="grading" aria-labelledby="h-gr">
+    <h2 id="h-gr"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Grading Policy</h2>
+    <table class="tbl grade"><tbody><tr><td>In-Class Quizzes</td><td>7%</td></tr><tr><td>HW Assignments</td><td>28%</td></tr><tr><td>Exams (2 total)</td><td>30%</td></tr><tr><td>Projects (3 total)</td><td>35%</td></tr></tbody></table><ul class="dots" style="margin-top:18px"><li>Assignments consist of short-answer questions, essays, or problems. The purpose of these assignments is to prepare you for exams.</li><li>On exams, 80% of the questions asked will be based on lecture materials, assignments, and projects; 20% of the questions will test your ability to apply various principles learned in the class.</li><li>There will be three increasingly challenging projects due during this course. You are expected to work in teams of two to three people. For both HW and projects, if you receive help from others, or if you find helpful information from various sources, please include appropriate acknowledgements.</li></ul>
+  </section>
+
+  <section class="card" id="policies" aria-labelledby="h-pol">
+    <h2 id="h-pol"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4l6 6M11 7l6 6M12.5 5.5l-5 5M18.5 11.5l-5 5M9.5 13.5L3 20"/></svg>Course Policies</h2>
+    <details class="pol"><summary><span class="pol-t">Missed Exam Policy</span></summary><div class="pol-b"><p>Unexcused missed exams and HW will be given a grade of 0. See the University Attendance Policy for a discussion of valid reasons to excuse absences (<a href="https://registrar.fsu.edu/bulletin/graduate/information/academic_regulations/" target="_blank" rel="noopener">https://registrar.fsu.edu/bulletin/graduate/information/academic_regulations/</a>).</p></div></details><details class="pol"><summary><span class="pol-t">Grade of “I” Policy</span></summary><div class="pol-b"><p>Incomplete (“I”) grades should be recorded only in exceptional cases when a student, who has completed a substantial portion of the course and who is otherwise passing, is unable to complete a well-defined portion of a course for reasons beyond the student’s control. Students in these circumstances must petition the instructor and should be prepared to present documentation that substantiates their case.</p></div></details><details class="pol"><summary><span class="pol-t">University Attendance Policy</span></summary><div class="pol-b"><p>Excused absences include documented illness, deaths in the family and other documented crises, call to active military duty or jury duty, religious holy days, and official University activities. These absences will be accommodated in a way that does not arbitrarily penalize students who have a valid excuse. Consideration will also be given to students whose dependent children experience serious illness.</p></div></details><details class="pol"><summary><span class="pol-t">Academic Honor Policy</span></summary><div class="pol-b"><p>The Florida State University Academic Honor Policy outlines the University's expectations for the integrity of students' academic work, the procedures for resolving alleged violations of those expectations, and the rights and responsibilities of students and faculty members throughout the process. Students are responsible for reading the Academic Honor Policy and for living up to their pledge to "...be honest and truthful and...[to] strive for personal and institutional integrity at Florida State University." (Florida State University Academic Honor Policy, found at <a href="http://fda.fsu.edu/Academics/Academic-Honor-Policy" target="_blank" rel="noopener">http://fda.fsu.edu/Academics/Academic-Honor-Policy</a>).</p><p>For this course, in particular, every student must complete his/her assignments, quizzes, and exams independently. Showing your work to your peers or making it accessible to them is considered academic dishonesty. You are responsible for ensuring that your work is adequately protected and not accessible to others.</p></div></details><details class="pol"><summary><span class="pol-t">Americans with Disabilities Act</span></summary><div class="pol-b"><p>Students with disabilities needing academic accommodation should:</p><ol><li>Register with and provide documentation to the Student Disability Resource Center (SDRC).</li><li>Bring a letter to the instructor indicating the need for accommodation and the specific type required.</li></ol><p>Please note that instructors cannot provide classroom accommodations until appropriate verification from the SDRC has been received. This syllabus and other class materials are available in alternative formats upon request.</p><p>For more information about services available to FSU students with disabilities, please contact the SDRC:<br><strong>Address:</strong> 874 Traditions Way, 108 Student Services Building, Florida State University, Tallahassee, FL 32306-4167<br><strong>Phone:</strong> (850) 644-9566 (voice), (850) 644-8504 (TDD)<br><strong>Email:</strong> <a href="mailto:sdrc@admin.fsu.edu">sdrc@admin.fsu.edu</a><br><strong>Website:</strong> <a href="http://www.disabilitycenter.fsu.edu" target="_blank" rel="noopener">http://www.disabilitycenter.fsu.edu</a></p></div></details><details class="pol"><summary><span class="pol-t">Confidential Campus Resources</span></summary><div class="pol-b"><p>Various centers and programs are available to assist students with navigating stressors that might impact academic success. These include the following:</p><ul><li><strong>Victim Advocate Program:</strong> University Center A, Room 4100, (850) 644-7161, Available 24/7/365, Office Hours: M-F 8-5, <a href="https://dsst.fsu.edu/vap" target="_blank" rel="noopener">https://dsst.fsu.edu/vap</a></li><li><strong>University Counseling Center:</strong> Askew Student Life Center, 2nd Floor, 942 Learning Way. (850) 644-8255, <a href="https://counseling.fsu.edu/" target="_blank" rel="noopener">https://counseling.fsu.edu/</a></li><li><strong>University Health Services:</strong> Health and Wellness Center, (850) 644-6230, <a href="https://uhs.fsu.edu/" target="_blank" rel="noopener">https://uhs.fsu.edu/</a></li></ul></div></details><details class="pol"><summary><span class="pol-t">Free Tutoring from FSU</span></summary><div class="pol-b"><p>On-campus tutoring and writing assistance is available for many courses at Florida State University. For more information, visit the Academic Center for Excellence (ACE) Tutoring Services’ comprehensive list of on-campus tutoring options at <a href="http://ace.fsu.edu/tutoring" target="_blank" rel="noopener">http://ace.fsu.edu/tutoring</a> or contact <a href="mailto:tutor@fsu.edu">tutor@fsu.edu</a>. High-quality tutoring is available by appointment and on a walk-in basis. These services are offered by tutors trained to encourage the highest level of individual academic success while upholding personal academic integrity.</p></div></details><details class="pol"><summary><span class="pol-t">Late Policy and Make-up Exams</span></summary><div class="pol-b"><ul><li>Late assignments will not ordinarily be accepted. If, for some compelling reason, you cannot hand in an assignment on time, please contact the instructor as far in advance as possible.</li><li>No credit will be given to late course projects.</li><li>No make-up exams (except under extremely unusual circumstances).</li></ul></div></details><details class="pol"><summary><span class="pol-t">Syllabus Change Policy</span></summary><div class="pol-b"><p>Except for changes that substantially affect the implementation of the evaluation (grading) statement, this syllabus is a guide for the course and is subject to change with advance notice.</p></div></details>
+  </section>
+</main>
+<footer><div class="wrap"><span>COP 4610 Operating Systems · Spring 2027 · Florida State University</span><span><a href="#top">Back to top ↑</a></span></div></footer>
+<dialog id="videoDialog" aria-label="Lecture 6 demo video">
+  <div class="vd-head"><strong>Lecture 6 Demo</strong><button type="button" class="vd-x" onclick="closeVideo()" aria-label="Close video">✕</button></div>
+  <video id="player" controls playsinline></video>
+</dialog>
+<script>
+(function(){
+  var root=document.documentElement;
+  function setTheme(t){root.setAttribute('data-theme',t);try{localStorage.setItem('cop4610-theme',t)}catch(e){}
+    document.querySelectorAll('[data-theme-toggle]').forEach(function(b){b.setAttribute('aria-pressed',t==='light'?'true':'false');
+      b.setAttribute('aria-label',t==='light'?'Switch to dark theme':'Switch to light theme');});
+    document.dispatchEvent(new CustomEvent('themechange'));}
+  document.querySelectorAll('[data-theme-toggle]').forEach(function(b){
+    b.addEventListener('click',function(){setTheme(root.getAttribute('data-theme')==='light'?'dark':'light')});});
+  setTheme(root.getAttribute('data-theme')||'dark');
+
+  var dlg=document.getElementById('videoDialog'),vid=document.getElementById('player');
+  window.openVideo=function(src){if(!dlg.showModal){window.open(src,'_blank');return}vid.src=src;dlg.showModal();vid.play().catch(function(){});};
+  window.closeVideo=function(){vid.pause();vid.removeAttribute('src');vid.load();if(dlg.open)dlg.close();};
+  dlg.addEventListener('click',function(e){var r=dlg.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeVideo();});
+  dlg.addEventListener('close',function(){vid.pause();});
+
+})();
+</script>
 </body>
 </html>

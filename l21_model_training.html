@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="en" data-mode="audience">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COP 4610 Lecture 21 · Training a Small Model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#04070d; --ink:#eef2f7; --ink2:#c3ccd8; --mute:#b3bdcb; --dim:#8592a6; --rule:#1d2938;
+  --teal:#3fe0c5; --teal-d:#1f9e8b; --gold:#e8bd62; --gold-d:#a8853e; --panel:#0c1420; --red:#ff6b6b;
+  --sans:"Bahnschrift","Barlow","DIN Alternate","DIN Next","Segoe UI",system-ui,sans-serif;
+  --mono:"Cascadia Mono","JetBrains Mono",Consolas,monospace;
+  --ease:cubic-bezier(.2,.7,.1,1);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#000}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;margin:-540px 0 0 -960px;background:var(--bg);overflow:hidden;transform-origin:50% 50%}
+
+/* ---------- scenes and builds ---------- */
+.scene{position:absolute;inset:0;opacity:0;visibility:hidden;transform:scale(1.012);filter:blur(4px);
+  transition:opacity .9s var(--ease),transform 1.4s var(--ease),filter .9s var(--ease),visibility 0s linear .9s}
+.scene.active{opacity:1;visibility:visible;transform:none;filter:none;transition:opacity .9s var(--ease),transform 1.4s var(--ease),filter .9s var(--ease),visibility 0s}
+.abs{position:absolute}
+[data-b]{opacity:0;transform:translateY(22px);filter:blur(7px);
+  transition:opacity .5s var(--ease),transform .6s var(--ease),filter .5s var(--ease)}
+[data-b].on{opacity:1;transform:none;filter:none;
+  transition:opacity 1s var(--ease) var(--d,0s),transform 1.2s var(--ease) var(--d,0s),filter 1s var(--ease) var(--d,0s)}
+[data-b].on.past{opacity:.38}
+svg [data-b]{transform:translateY(10px)}
+svg [data-b].on{transform:none}
+.static *{transition:none!important;animation:none!important}
+
+/* ---------- type ---------- */
+.eyebrow{font-size:24px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+.eyebrow.on{animation:track 1.6s var(--ease) both}
+@keyframes track{from{letter-spacing:.5em}to{letter-spacing:.22em}}
+.h1{font-size:104px;line-height:1.02;font-weight:600;letter-spacing:-.012em;margin:0;text-wrap:balance}
+.h2{font-size:68px;line-height:1.06;font-weight:600;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.h3{font-size:44px;line-height:1.15;font-weight:500;margin:0;text-wrap:balance}
+.lead{font-size:34px;line-height:1.36;font-weight:400;color:var(--ink2);text-wrap:pretty}
+.body{font-size:30px;line-height:1.42;color:var(--ink2);text-wrap:pretty}
+.small{font-size:23px;line-height:1.42;color:var(--mute);text-wrap:pretty}
+.label{font-size:18px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.cap{font-size:17px;letter-spacing:.04em;color:var(--dim)}
+.gold{color:var(--gold)} .teal{color:var(--teal)} .mute{color:var(--mute)} .white{color:#fff}
+.num{font-variant-numeric:tabular-nums lining-nums}
+.mono{font-family:var(--mono)}
+.glow{text-shadow:0 0 38px rgba(232,189,98,.35)}
+b,strong{color:#fff;font-weight:600}
+code{font-family:var(--mono);font-size:.9em;color:var(--teal)}
+
+/* ---------- layout pieces ---------- */
+.top{left:120px;top:96px;width:1680px}
+.top .h2{margin-top:18px}
+.panel{background:rgba(255,255,255,.028);border:1px solid rgba(255,255,255,.085);border-radius:16px;padding:30px 34px}
+.panel .label{color:var(--gold);margin-bottom:14px}
+.list div{font-size:30px;line-height:1.38;color:var(--ink2);margin:0 0 16px 34px;position:relative;text-wrap:pretty}
+.list div::before{content:"";position:absolute;left:-30px;top:16px;width:9px;height:9px;background:var(--gold);transform:rotate(45deg)}
+.list.small-l div{font-size:26px}
+.term{font-family:var(--mono);background:#060b13;border:1px solid var(--rule);border-radius:12px;padding:22px 26px;font-size:24px;line-height:1.45;color:var(--ink2);white-space:pre;overflow:hidden}
+.term .pr{color:var(--teal)}
+.term .out{color:#fff}
+.hair{height:1px;background:var(--rule)}
+.grid2{display:grid;grid-template-columns:240px 1fr;column-gap:30px}
+.grid2>div{padding:18px 0;border-top:1px solid var(--rule)}
+.grid2 .k{font-size:18px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);padding-top:26px}
+.grid2 .v{font-size:28px;line-height:1.4;color:var(--ink2)}
+.pct{display:grid;grid-template-columns:1fr auto;row-gap:18px;font-size:30px;color:var(--ink2)}
+.pct .n{color:#fff;font-weight:600;text-align:right}
+.tbd{color:var(--red);border:1px dashed var(--red);border-radius:10px;padding:14px 20px;font-size:24px;line-height:1.35}
+.credit{font-size:17px;letter-spacing:.03em;color:var(--dim)}
+.credit a{color:var(--mute);text-decoration:none}
+a{color:var(--teal);text-decoration:none}
+
+/* ---------- photos ---------- */
+.photo{position:absolute;overflow:hidden;background:#0a1018;border-radius:10px}
+.photo img{width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(1) sepia(.35) hue-rotate(128deg) saturate(1.35) brightness(.62) contrast(1.15)}
+.photo.doc img{filter:invert(1) grayscale(1) sepia(.3) hue-rotate(128deg) saturate(1.3) brightness(.85) contrast(1.1)}
+.photo.dim img{filter:grayscale(1) sepia(.35) hue-rotate(128deg) saturate(1.35) brightness(.42) contrast(1.35)}
+.photo::after{content:"";position:absolute;inset:0;border-radius:10px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.pcap{position:absolute;font-size:18px;line-height:1.35;color:var(--mute);letter-spacing:.02em}
+
+/* ---------- HUD ---------- */
+#hud{position:absolute;left:0;right:0;bottom:0;height:56px;pointer-events:none;z-index:5}
+#hud .l{position:absolute;left:120px;bottom:24px;font-size:15px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim)}
+#hud .r{position:absolute;right:108px;bottom:14px;font-size:22px;font-weight:600;letter-spacing:.1em;color:var(--ink2);pointer-events:auto;cursor:pointer;padding:6px 14px;border:1px solid rgba(195,204,216,.35);border-radius:8px;background:rgba(10,16,26,.6)}
+#hud .r:hover{color:#fff;border-color:var(--gold)}
+#hud .r::before{content:"\2630  ";color:var(--gold);font-weight:400}
+#prog{position:absolute;left:0;bottom:0;height:2px;background:linear-gradient(90deg,var(--teal-d),var(--gold));width:0;transition:width 1s var(--ease);opacity:.7}
+
+/* ---------- notes, contents, jump ---------- */
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:rgba(6,10,16,.97);border-top:1px solid #223;padding:18px 28px 22px;font:18px/1.55 var(--sans);color:#d7dee8;display:none;z-index:20}
+.rehearse #viewport{bottom:36vh}
+.rehearse #notes{display:block;height:36vh;max-height:none;font-size:25px;line-height:1.5;padding:20px 40px 26px}
+#notes .meta{font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:#7c8899;margin-bottom:10px;display:flex;gap:28px}
+#notes .meta b{color:var(--gold);font-weight:600}
+#nRow{display:block}
+#nZh{display:none}
+.rehearse #nRow{display:flex;gap:40px;align-items:flex-start}
+.rehearse #nBody{flex:1.15;min-width:0;white-space:pre-line}
+.rehearse #nZh{display:block;flex:1;min-width:0;font-size:21px;line-height:1.65;color:#b4c2d2;border-left:1px solid #26303d;padding-left:32px}
+.rehearse #nZh b{color:var(--gold);font-weight:600}
+.rehearse.nozh #nZh{display:none}
+aside.notes,aside.notes-zh{display:none}
+#overview{position:fixed;inset:0;background:#04070d;z-index:30;display:none;padding:clamp(18px,3vw,56px) clamp(16px,4vw,80px);overflow:auto;font-family:var(--sans)}
+#overview.show{display:block}
+.ovHead{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 28px;margin-bottom:clamp(18px,2.4vw,40px)}
+.ovT{font-weight:600;font-size:clamp(22px,2vw,36px);letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+.ovHint{font-size:clamp(13px,.95vw,17px);letter-spacing:.03em;color:var(--mute)}
+#ovGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:clamp(20px,2.4vw,44px)}
+.ovCol h4{margin:0 0 10px;padding-bottom:10px;border-bottom:1px solid rgba(232,189,98,.4);cursor:pointer;font-weight:600;font-size:clamp(19px,1.5vw,28px);color:#fff}
+.ovCol h4:hover{color:var(--teal)}
+.ovCol ol{list-style:none;margin:0;padding:0}
+.ovCol li{display:flex;gap:12px;font-size:clamp(16px,1.08vw,21px);line-height:1.35;color:#c9d2de;padding:7px 8px;border-radius:8px;cursor:pointer}
+.ovCol li .p{flex:none;width:2.2em;color:var(--mute);font-variant-numeric:tabular-nums}
+.ovCol li:hover{color:#fff;background:rgba(63,224,197,.1)}
+.ovCol li.cur,.ovCol li.cur .p{color:var(--gold)}
+.ovCol li.cur{background:rgba(232,189,98,.14);font-weight:600}
+#jumpBox,#sizeBox{position:fixed;left:50%;top:5vh;transform:translateX(-50%);z-index:40;padding:.8vw 1.8vw;background:rgba(4,7,13,.94);border:1px solid rgba(232,189,98,.55);color:#fff;font:600 1.6vw var(--sans);letter-spacing:.06em;display:none;white-space:nowrap}
+#jumpBox.show,#sizeBox.show{display:block}
+#help{position:fixed;right:16px;top:12px;font:12px var(--sans);letter-spacing:.12em;color:#8592a6;z-index:10;user-select:none;transition:opacity 1s}
+
+/* ---------- title: live system-call flow ---------- */
+#flow text{font-family:var(--sans)}
+#flow .box{fill:rgba(255,255,255,.03);stroke:rgba(255,255,255,.12);stroke-width:1}
+#flow .band{fill:rgba(232,189,98,.05);stroke:rgba(232,189,98,.45);stroke-width:1}
+#flow .guide{stroke:#1d2938;stroke-width:1}
+#flow .lbl{font-size:26px;fill:#eef2f7;font-weight:500}
+#flow .hw{font-size:22px;fill:#8793a5;letter-spacing:.06em}
+#flow .tag{font-size:16px;fill:#4a5567;letter-spacing:.22em}
+#flow .sys{font-family:var(--mono);font-size:19px;fill:#3fe0c5}
+#flow .irq{font-size:15px;fill:#e8bd62;letter-spacing:.12em}
+
+/* ---------- token speed ---------- */
+.bar{height:14px;border-radius:7px;background:#0f1724;overflow:hidden;border:1px solid var(--rule)}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal-d),var(--teal))}
+.bar.g i{background:linear-gradient(90deg,var(--gold-d),var(--gold))}
+
+/* ---------- agent trace ---------- */
+.stack{display:flex;flex-direction:column;gap:14px}
+.layer{border:1px solid rgba(255,255,255,.085);background:rgba(255,255,255,.022);border-radius:14px;padding:16px 24px;transition:border-color .6s var(--ease),background .6s var(--ease)}
+.layer .ln{font-size:18px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);transition:color .6s}
+.layer .lv{font-size:26px;color:var(--ink2);margin-top:6px;font-family:var(--mono);min-height:34px}
+.layer.lit{border-color:rgba(63,224,197,.55);background:rgba(63,224,197,.06)}
+.layer.lit .ln{color:var(--teal)}
+.layer.os{border-color:rgba(232,189,98,.35)}
+.layer.os.lit{border-color:rgba(232,189,98,.8);background:rgba(232,189,98,.07)}
+.layer.os.lit .ln{color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.chip{font-family:var(--mono);font-size:22px;padding:4px 12px;border:1px solid #2b3a4d;border-radius:6px;color:#4a5567;transition:all .5s var(--ease)}
+.chip.lit{color:#fff;border-color:var(--gold);box-shadow:0 0 16px rgba(232,189,98,.35)}
+.chip.done{color:var(--ink2);border-color:#3a4a60}
+.steps .st{display:grid;grid-template-columns:56px 1fr;column-gap:10px;margin-bottom:18px}
+.steps .n{font-size:22px;color:var(--gold);font-weight:600;padding-top:5px;font-variant-numeric:tabular-nums}
+.steps .t{font-size:27px;line-height:1.35;color:var(--ink2)}
+.steps .lec{font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-top:4px}
+
+/* ---------- logisim and pipe ---------- */
+#lgSvg text{font-family:var(--sans)}
+.seg{fill:#111a27;transition:fill .25s}
+.seg.on{fill:var(--gold);filter:drop-shadow(0 0 10px rgba(232,189,98,.55))}
+.bitbox{fill:rgba(255,255,255,.03);stroke:#2b3a4d}
+.bitbox.flash{stroke:var(--teal)}
+.ascii{font-family:var(--mono);font-size:21px;line-height:1.08;white-space:pre}
+.ascii .on{color:var(--red)}
+.ascii .off{color:#2a3442}
+
+/* ---------- software state machine ---------- */
+.code{font-family:var(--mono);font-size:30px;line-height:1.7;background:#060b13;border:1px solid var(--rule);border-radius:12px;padding:20px 26px 20px 20px}
+.code .row{display:grid;grid-template-columns:44px 40px 1fr;align-items:center;border-radius:6px;transition:background .4s}
+.code .row .ln{color:var(--dim);font-size:22px;text-align:right;padding-right:10px}
+.code .row .pc{color:var(--gold);opacity:0;transition:opacity .3s}
+.code .row.cur{background:rgba(232,189,98,.08)}
+.code .row.cur .pc{opacity:1}
+.code .kw{color:#c792ea} .code .ty{color:#82aaff} .code .st{color:#c3e88d} .code .nm{color:#f78c6c}
+.state{display:grid;grid-template-columns:auto 1fr;column-gap:30px;row-gap:12px;font-size:28px}
+.state .k{color:var(--mute);font-family:var(--mono)}
+.state .v{color:#fff;font-family:var(--mono)}
+.state .v.chg{color:var(--teal)}
+
+/* ---------- three bands ---------- */
+.bands{display:flex;flex-direction:column;gap:16px}
+.bands .bd{border:1px solid rgba(255,255,255,.085);border-radius:14px;padding:22px 28px;background:rgba(255,255,255,.022)}
+.bands .bd .label{margin-bottom:6px}
+.bands .bd .tx{font-size:26px;color:var(--ink2)}
+.bands .bd.os{border-color:rgba(232,189,98,.6);background:rgba(232,189,98,.06);box-shadow:0 0 40px rgba(232,189,98,.08)}
+.bands .bd.os .label{color:var(--gold)}
+
+/* ---------- history ---------- */
+.rail{left:120px;top:64px;width:1680px;height:40px}
+.rail .line{position:absolute;left:0;right:0;top:20px;height:1px;background:var(--rule)}
+.rail .tk{position:absolute;top:0;font-size:17px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);transform:translateX(-50%);padding-top:30px;white-space:nowrap}
+.rail .tk::before{content:"";position:absolute;left:50%;top:15px;width:9px;height:9px;margin-left:-5px;background:#24303f;transform:rotate(45deg)}
+.rail .tk.cur{color:var(--gold)}
+.rail .tk.cur::before{background:var(--gold);box-shadow:0 0 12px rgba(232,189,98,.6)}
+.era{left:120px;top:300px;width:1010px}
+.era .row{display:grid;grid-template-columns:200px 1fr;column-gap:30px;padding:22px 0;border-top:1px solid var(--rule)}
+.era .row .rl{font-size:18px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);padding-top:8px;line-height:1.4}
+.era .row .c div{font-size:27px;line-height:1.36;color:var(--ink2);margin-bottom:8px;text-wrap:pretty}
+.era .row.os{border-top:1px solid var(--gold-d)}
+.era .row.os .rl{color:var(--gold)}
+.era .row.os .c div{color:#fff}
+.ctss{font-family:var(--mono);font-size:20px;line-height:1.5;color:var(--mute);margin-top:6px}
+.ctss b{color:var(--teal);font-weight:500}
+.grow{left:120px;top:300px;width:1680px;height:640px;display:grid;grid-template-columns:repeat(5,1fr);column-gap:26px;align-items:end}
+.grow .col{display:flex;flex-direction:column;gap:10px}
+.grow .blk{border-radius:10px;border:1px solid rgba(255,255,255,.085);background:rgba(255,255,255,.022);padding:12px 16px;font-size:21px;color:var(--mute);display:flex;flex-direction:column;justify-content:center}
+.grow .blk.os{border-color:rgba(232,189,98,.6);background:rgba(232,189,98,.07);color:#fff;font-size:22px;line-height:1.35}
+.grow .blk.os.none{border-style:dashed;border-color:#2b3a4d;background:none;color:var(--dim)}
+.grow .yr{font-size:20px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);text-align:center;margin-top:8px}
+.miles div{font-size:34px;line-height:1.3;color:var(--ink2);padding:16px 0;border-top:1px solid var(--rule)}
+.miles div:last-child{color:var(--gold)}
+
+/* ---------- two columns, four cards ---------- */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:34px}
+.four{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.four .panel .q{font-size:32px;line-height:1.3;color:#fff;font-weight:500}
+.four .panel .a{font-size:22px;line-height:1.4;color:var(--mute);margin-top:10px}
+.pq{font-size:30px;line-height:1.45;color:var(--ink2);border-left:2px solid var(--gold);padding:6px 0 6px 28px}
+.pq .src{display:block;font-size:20px;color:var(--mute);margin-top:12px}
+.ok{color:var(--teal)} .no{color:var(--red)}
+</style>
+</head>
+<body>
+<div id="viewport">
+<div id="stage">
+<style>
+/* ---------- v2: one moving picture per slide, a few label words ---------- */
+.full{position:absolute;inset:0;overflow:hidden}
+.full>img{width:100%;height:100%;object-fit:cover;display:block}
+.duo{filter:grayscale(1) sepia(.35) hue-rotate(128deg) saturate(1.3) brightness(.62) contrast(1.15)}
+.dimp{filter:brightness(.5) saturate(.85)}
+.kb{animation:kb 24s ease-in-out infinite alternate;transform-origin:50% 50%}
+@keyframes kb{from{transform:scale(1.03) translate(0,0)}to{transform:scale(1.16) translate(-2.5%,-1.5%)}}
+.static .kb{animation:none}
+.pc>img.prod{filter:brightness(.6) contrast(1.15) saturate(.9)}
+[data-id="every"] .pc>img{animation:kb 18s ease-in-out infinite alternate}
+.code .row.cur{background:rgba(232,189,98,.08)}
+.vig{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(4,7,13,.9) 0%,rgba(4,7,13,.15) 26%,rgba(4,7,13,.15) 70%,rgba(4,7,13,.92) 100%)}
+.vigL{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(4,7,13,.95) 0%,rgba(4,7,13,.7) 38%,rgba(4,7,13,0) 70%)}
+.ttl{position:absolute;left:120px;top:70px;width:1680px;font-size:62px;font-weight:600;line-height:1.08;letter-spacing:-.01em;text-wrap:balance;text-shadow:0 2px 24px rgba(0,0,0,.7)}
+.ttl .ey{display:block;font-size:22px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;font-weight:600}
+.lb{position:absolute;font-size:32px;font-weight:600;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.9);white-space:nowrap;line-height:1.2}
+.lb.g{color:var(--gold)} .lb.t{color:var(--teal)}
+.lb small{display:block;font-size:24px;font-weight:400;color:var(--ink2);margin-top:4px}
+.yr{position:absolute;font-size:150px;font-weight:300;line-height:1;color:var(--gold);letter-spacing:-.02em;text-shadow:0 0 40px rgba(232,189,98,.3)}
+.big{position:absolute;font-size:86px;font-weight:600;line-height:1.06;text-wrap:balance;text-shadow:0 2px 30px rgba(0,0,0,.8)}
+.cred{position:absolute;right:120px;bottom:62px;font-size:15px;line-height:1.4;color:var(--dim);text-align:right;max-width:1000px}
+.pc{position:absolute;border-radius:12px;overflow:hidden;background:#0a1018;box-shadow:0 18px 44px rgba(0,0,0,.55)}
+.pc>img{width:100%;height:100%;object-fit:cover;display:block}
+.pc .nm{position:absolute;left:0;right:0;bottom:0;padding:44px 18px 14px;background:linear-gradient(180deg,rgba(4,7,13,0),rgba(4,7,13,.92));font-size:24px;color:var(--ink2)}
+.pc .nm b{display:block;font-size:30px;color:#fff;font-weight:600}
+.pc .os{position:absolute;left:14px;top:14px;font-size:22px;font-weight:600;color:#04070d;background:var(--gold);border-radius:6px;padding:3px 10px;opacity:0;transform:scale(.6);transition:all .5s var(--ease)}
+.on .pc .os,.pc.on .os{opacity:1;transform:none}
+/* terminal */
+.tw{position:absolute;background:#060b13;border:1px solid var(--rule);border-radius:14px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.tw .bar{height:46px;background:#0c1420;border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:9px;padding:0 16px}
+.tw .bar i{width:12px;height:12px;border-radius:50%;background:#2b3a4d}
+.tw .bar span{margin-left:12px;font-size:22px;color:#dfe5ee;letter-spacing:.03em}
+.tw pre{margin:0;padding:22px 26px;font-family:var(--mono);font-size:24px;line-height:1.5;color:var(--ink2);white-space:pre-wrap}
+.tw .p{color:var(--teal)} .tw .w{color:#fff} .tw .gd{color:var(--gold)} .tw .k{color:#c792ea} .tw .s{color:#c3e88d} .tw .r{color:var(--red)}
+.cursor{display:inline-block;width:12px;height:26px;background:var(--teal);vertical-align:-4px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+/* layered stacks (AI stack, OS model) */
+.band{position:absolute;border:1px solid rgba(255,255,255,.1);background:rgba(10,16,26,.82);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:600;color:var(--ink2);backdrop-filter:blur(4px)}
+.band.os{border-color:rgba(232,189,98,.75);color:var(--gold);background:rgba(28,22,10,.85);box-shadow:0 0 40px rgba(232,189,98,.12)}
+.band.lit{border-color:var(--teal);color:#fff;box-shadow:0 0 30px rgba(63,224,197,.25)}
+.dot{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--teal);box-shadow:0 0 18px var(--teal)}
+/* processes as circles (Core Dumped style) */
+.proc{position:absolute;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;border:2px solid var(--teal);background:rgba(63,224,197,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--mono);font-size:30px;color:#fff;transition:all .6s var(--ease)}
+.proc small{font-size:18px;color:var(--mute);margin-top:4px}
+.proc.g{border-color:var(--gold);background:rgba(232,189,98,.07)}
+.proc.dead{opacity:.15;transform:scale(.7)}
+.chip2{display:inline-block;font-family:var(--mono);font-size:26px;padding:6px 14px;margin:0 6px;border:1px solid #2b3a4d;border-radius:8px;color:#3a4a60;transition:all .45s var(--ease)}
+.chip2.lit{color:#fff;border-color:var(--gold);box-shadow:0 0 18px rgba(232,189,98,.4)}
+.chip2.done{color:var(--ink2);border-color:#3a4a60}
+/* htop-style cores */
+.cores{position:absolute;display:grid;grid-template-columns:1fr 1fr;column-gap:60px;row-gap:14px;font-family:var(--mono);font-size:24px}
+.core{display:grid;grid-template-columns:44px 1fr 90px;align-items:center;column-gap:12px;color:var(--mute)}
+.core .bar2{height:22px;background:#0f1724;border:1px solid var(--rule);border-radius:4px;overflow:hidden}
+.core .bar2 i{display:block;height:100%;width:2%;background:linear-gradient(90deg,#3fe07a,#e8bd62 70%,#ff6b6b);transition:width .6s var(--ease)}
+.core .pct2{text-align:right;color:var(--ink2)}
+/* history extras */
+.tape{position:absolute;height:64px;background:#e9dcb8;opacity:.9;overflow:hidden;border-top:1px solid #b8a67a;border-bottom:1px solid #b8a67a}
+.tape .holes{position:absolute;top:0;left:0;height:100%;width:6000px;animation:tape 18s linear infinite;background-image:radial-gradient(circle,#04070d 0 6px,transparent 7px);background-size:28px 21px;background-position:0 0}
+@keyframes tape{from{transform:translateX(0)}to{transform:translateX(-2800px)}}
+.deck{position:absolute;width:150px;height:66px;border-radius:6px;background:#e9dcb8;box-shadow:0 6px 16px rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:20px;color:#3a3020;font-weight:600}
+.term4{position:absolute;width:200px;height:150px;margin:-75px 0 0 -100px;border-radius:12px;border:1px solid #2b3a4d;background:rgba(10,16,26,.85);display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--mute);transition:all .3s}
+.term4.lit{border-color:var(--teal);color:#fff;box-shadow:0 0 28px rgba(63,224,197,.35)}
+.flowtxt{position:absolute;font-family:var(--mono);font-size:26px;color:var(--teal);white-space:nowrap}
+/* semester timeline and donut */
+.tline{position:absolute;height:2px;background:var(--rule)}
+.tick{position:absolute;width:2px;height:16px;background:#2b3a4d}
+.mark{position:absolute;transform:translateX(-50%);text-align:center;font-size:26px;color:#fff;white-space:nowrap}
+.mark::before{content:"";display:block;width:16px;height:16px;margin:0 auto 14px;background:var(--gold);transform:rotate(45deg);box-shadow:0 0 14px rgba(232,189,98,.5)}
+.mark small{display:block;font-size:22px;color:var(--mute);margin-top:4px}
+</style>
+<style>
+
+.lesson-route{position:absolute;right:120px;top:43px;color:#c3ccd8;font-size:22px;letter-spacing:.08em}
+.lesson-route strong{color:#3fe0c5}
+.lesson-flow{position:absolute;left:120px;right:120px;top:280px;display:flex;gap:25px;align-items:center}
+.lesson-flow>div{flex:1;min-height:182px;display:grid;place-content:center;text-align:center;border:1px solid #405169;border-radius:18px;background:#0d1623;color:#eef2f7;font-size:38px;line-height:1.13;padding:18px}
+.lesson-flow .accent{border-color:#3fe0c5;background:#102623;color:#3fe0c5}
+.lesson-flow .go{font-size:52px;color:#e8bd62}
+.lesson-flow small,.lesson-label small{display:block;margin-top:12px;color:#c3ccd8;font-size:25px}
+.lesson-label{position:absolute;left:120px;top:630px;color:#c3ccd8;font-size:34px;line-height:1.3}
+.lesson-label b{color:#3fe0c5}
+.ideas .tk,.tk{left:120px;top:890px;font-size:42px;max-width:1660px}
+.gpu-case .tk{left:120px;top:880px;font-size:44px;max-width:1650px}
+
+.train-demo{position:absolute;left:120px;top:236px;width:1680px;color:#eef2f7}
+.train-row{position:relative;display:grid;grid-template-columns:1020px 1fr;gap:32px;align-items:center;min-height:105px;border-bottom:1px solid #263548;padding-left:28px}
+.train-row code{font:31px/1.4 var(--mono)}
+.train-row span{font-size:29px;color:#3fe0c5}
+.train-row i{position:absolute;inset:8px 0;border-radius:10px;border:1px solid #3fe0c5;pointer-events:none}
+.training-data{position:absolute;left:120px;right:120px;top:250px;display:flex;align-items:flex-end;gap:95px;height:470px;border-bottom:2px solid #c3ccd8}
+.training-col{position:relative;flex:1;text-align:center;color:#eef2f7}
+.training-col .train-bar{position:absolute;bottom:0;left:0;right:0;background:#3fe0c5;border-radius:10px 10px 0 0}
+.training-col .train-value{position:absolute;left:0;right:0;color:#eef2f7;font-size:36px}
+.training-col .train-step{position:absolute;top:20px;left:0;right:0;color:#c3ccd8;font-size:26px}
+</style>
+
+<section class="scene" data-id="title" data-title="Training a Small Model" data-chapter="">
+  
+  <div class="ttl" data-b="0" style="width:1630px">Training a Small Model</div>
+  <div class="lesson-flow"><div data-b="0">Window of tokens<small>input sequence</small></div><span class="go" data-b="1">→</span><div data-b="1">Small decoder<small>predict one token</small></div><span class="go" data-b="1">→</span><div class="accent" data-b="1">Weight file<small>load it in the C runtime</small></div></div>
+  <div class="lb g tk" data-b="1">Training changes the file that inference loads.</div>
+  <div class="cred" data-b="0" style="bottom:23px;right:270px">COP 4610 project starter · model architecture and weight format</div>
+</section>
+
+
+<section class="scene" data-id="split" data-title="The split comes before tokenization" data-chapter="Data">
+  <div class="lesson-route"><strong>Data</strong></div>
+  <div class="ttl" data-b="0" style="width:1630px"><span class="ey">Data</span>The split comes before tokenization</div>
+  <div class="lesson-flow"><div data-b="0">Raw examples<small>one record per workflow or document</small></div><span class="go" data-b="1">→</span><div data-b="1">Training<small>update model weights</small></div><span class="go" data-b="1">→</span><div class="accent" data-b="1">Validation and test<small>tune once, then evaluate</small></div></div>
+  <div class="lb g tk" data-b="2">Keep related workflow variants together when splitting data.</div>
+  <div class="cred" data-b="0" style="bottom:23px;right:270px">Course starter · record-level data split</div>
+</section>
+
+
+<section class="scene" data-id="shift" data-title="The target moves one token ahead" data-chapter="Data">
+  <div class="lesson-route"><strong>Data</strong></div>
+  <div class="ttl" data-b="0" style="width:1630px"><span class="ey">Data</span>The target moves one token ahead</div>
+  <div class="lesson-flow"><div data-b="0">Input<small>fork · open · read</small></div><span class="go" data-b="1">→</span><div data-b="1">Target<small>open · read · close</small></div><span class="go" data-b="1">→</span><div class="accent" data-b="1">Mask<small>hide future tokens</small></div></div>
+  <div class="lb g tk" data-b="2">The decoder learns one next-token prediction at each position.</div>
+  <div class="cred" data-b="0" style="bottom:23px;right:270px">Course starter · causal decoder</div>
+</section>
+
+
+<section class="scene" data-id="forward" data-title="The same matrix multiply appears in training" data-chapter="Fit">
+  <div class="lesson-route"><strong>Fit</strong></div>
+  <div class="ttl" data-b="0" style="width:1630px"><span class="ey">Fit</span>The same matrix multiply appears in training</div>
+  <div class="lesson-flow"><div data-b="0">Token + position<small>embed each ID</small></div><span class="go" data-b="1">→</span><div data-b="1">Causal attention<small>mix previous positions</small></div><span class="go" data-b="1">→</span><div class="accent" data-b="1">Feed-forward + readout<small>score the vocabulary</small></div></div>
+  <div class="lb g tk" data-b="2">P1 and P2 parallelize the same row-wise dot products.</div>
+  <div class="cred" data-b="0" style="bottom:23px;right:270px">Course starter · decoder.py and infer.c</div>
+</section>
+
+
+<section class="scene" data-id="update" data-title="The loss tells weights how to move" data-chapter="Fit">
+  <div class="lesson-route"><strong>Fit</strong></div>
+  <div class="ttl" data-b="0" style="width:1630px"><span class="ey">Fit</span>The loss tells weights how to move</div>
+  <div class="lesson-flow"><div data-b="0">Scores<small>one number per vocabulary token</small></div><span class="go" data-b="1">→</span><div data-b="1">Cross-entropy<small>score the actual next token</small></div><span class="go" data-b="1">→</span><div class="accent" data-b="1">Optimizer<small>update parameters</small></div></div>
+  <div class="lb g tk" data-b="2">Validation shows whether the update helped on held-out data.</div>
+  <div class="cred" data-b="0" style="bottom:23px;right:270px">Course starter · decoder.py</div>
+</section>
+
+
+
+<section class="scene" data-id="train_step" data-title="One update in the CPU trainer" data-chapter="Fit">
+  <div class="lesson-route"><strong>Fit</strong></div>
+  <div class="ttl" data-b="0"><span class="ey">The training loop</span>One update in the CPU trainer</div>
+  <div class="train-demo"><div class="train-row"><code>sample = training[torch.randint(len(training), (args.batch,))]</code><span data-b="0">Sample one batch</span><i data-b="0" data-until="0"></i></div>
+<div class="train-row"><code>optimizer.zero_grad()</code><span data-b="1">Clear the old gradients</span><i data-b="1" data-until="1"></i></div>
+<div class="train-row"><code>loss = loss_for(model, sample)</code><span data-b="2">Run forward and compute loss</span><i data-b="2" data-until="2"></i></div>
+<div class="train-row"><code>loss.backward()</code><span data-b="3">Compute the gradient</span><i data-b="3" data-until="3"></i></div>
+<div class="train-row"><code>optimizer.step()</code><span data-b="4">Update the weights</span><i data-b="4" data-until="4"></i></div></div>
+  <div class="lb g tk" data-b="5">Each batch changes the weights that the C program will read.</div>
+  <div class="cred" data-b="0" style="right:270px">COP 4610 common starter · decoder.py</div>
+</section>
+
+<section class="scene" data-id="train_curve" data-title="Validation loss after 80 CPU updates" data-chapter="Fit">
+  <div class="lesson-route"><strong>Fit</strong></div>
+  <div class="ttl" data-b="0" style="width:1620px"><span class="ey">CPU demo</span>Validation loss after 80 updates</div>
+  <div class="training-data" aria-label="Validation loss: 5.55, 3.09, 2.74, 2.54, 2.30"><div class="training-col" data-b="0">
+      <div class="train-bar" style="height:388.6px"></div>
+      <div class="train-value" style="bottom:400.6px">5.55</div>
+      <div class="train-step">0 updates</div>
+    </div><div class="training-col" data-b="1">
+      <div class="train-bar" style="height:216.3px"></div>
+      <div class="train-value" style="bottom:228.3px">3.09</div>
+      <div class="train-step">20 updates</div>
+    </div><div class="training-col" data-b="2">
+      <div class="train-bar" style="height:191.5px"></div>
+      <div class="train-value" style="bottom:203.5px">2.74</div>
+      <div class="train-step">40 updates</div>
+    </div><div class="training-col" data-b="2">
+      <div class="train-bar" style="height:178.1px"></div>
+      <div class="train-value" style="bottom:190.1px">2.54</div>
+      <div class="train-step">60 updates</div>
+    </div><div class="training-col" data-b="2">
+      <div class="train-bar" style="height:161.2px"></div>
+      <div class="train-value" style="bottom:173.2px">2.30</div>
+      <div class="train-step">80 updates</div>
+    </div></div>
+  <div class="lb g tk" data-b="3">Choose a checkpoint on validation data.</div>
+  <div class="cred" data-b="0" style="right:270px">Class smoke corpus · Apple Silicon CPU · PyTorch · seed 4610 · two validation records</div>
+</section>
+<section class="scene" data-id="export" data-title="A weight file is an interface" data-chapter="Deploy">
+  <div class="lesson-route"><strong>Deploy</strong></div>
+  <div class="ttl" data-b="0" style="width:1630px"><span class="ey">Deploy</span>A weight file is an interface</div>
+  <div class="lesson-flow"><div data-b="0">Python checkpoint<small>trained tensors</small></div><span class="go" data-b="1">→</span><div data-b="1">Little-endian export<small>shape header and row-major FP32</small></div><span class="go" data-b="1">→</span><div class="accent" data-b="1">C runtime<small>validate size and map the file</small></div></div>
+  <div class="lb g tk" data-b="2">Check the exported model against the training model.</div>
+  <div class="cred" data-b="0" style="bottom:23px;right:270px">Course starter · FP32 little-endian weight format</div>
+</section>
+
+
+<section class="scene" data-id="tasks" data-title="The same runtime supports two projects" data-chapter="Deploy">
+  <div class="lesson-route"><strong>Deploy</strong></div>
+  <div class="ttl" data-b="0" style="width:1630px"><span class="ey">Deploy</span>The same runtime supports two projects</div>
+  <div class="lesson-flow"><div data-b="0">A · Guard<small>event prefix → decision score</small></div><span class="go" data-b="1">→</span><div class="accent" data-b="1">B · Local inference<small>text prefix → token distribution</small></div></div>
+  <div class="lb g tk" data-b="2">Each team trains, exports, and measures a model.</div>
+  <div class="cred" data-b="0" style="bottom:23px;right:270px">COP 4610 Project 3</div>
+</section>
+
+  <div id="hud"><div class="l" id="hudL"></div><div class="r num" id="hudR"></div><div id="prog"></div></div>
+</div>
+</div>
+<div id="help">→ next · ← back · G index · number + Enter: go to page · F full screen</div>
+<div id="notes"><div class="meta"><b id="nTitle"></b><span id="nPos"></span><span id="nNext"></span><span id="nClock">00:00</span></div><div id="nRow"><div id="nBody"></div><div id="nZh"></div></div></div>
+<div id="overview"><div class="ovHead"><span class="ovT">Index</span><span class="ovHint">Tap a page to go there · Tap the page number on any slide to come back here · Type a page number, then Enter · Home: first page · G or Esc: close · − / = slide size · Shift+↑↓ move · R reset</span></div><div id="ovGrid"></div></div>
+<div id="jumpBox"></div>
+<div id="sizeBox"></div>
+
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const SVGNS='http://www.w3.org/2000/svg';
+const mk=(tag,attrs,parent)=>{const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent&&parent.appendChild(e);return e;};
+const STATIC=()=>document.documentElement.classList.contains('static');
+
+/* =====================================================================
+   v2 SCENE ANIMATIONS: every slide moves
+   ===================================================================== */
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const timers={};function clearT(k){(timers[k]||[]).forEach(t=>{clearTimeout(t);clearInterval(t);});timers[k]=[];}
+function addT(k,t){(timers[k]=timers[k]||[]).push(t);return t;}
+// type segments [[text,cls],...] into a <pre>, char by char; then call done
+function typeInto(k,el,segs,cps,done){clearT(k);el.innerHTML='';let i=0,j=0,html='';const step=()=>{
+  if(i>=segs.length){el.innerHTML=html;done&&done();return;}
+  const [t,c]=segs[i];const n=Math.max(1,Math.round(cps/60));const piece=t.slice(j,j+n);j+=n;
+  const cur=html+(c?`<span class="${c}">${esc(t.slice(0,j))}</span>`:esc(t.slice(0,j)));
+  el.innerHTML=cur+'<span class="cursor"></span>';
+  if(j>=t.length){html+=c?`<span class="${c}">${esc(t)}</span>`:esc(t);i++;j=0;}
+  addT(k,setTimeout(step,1000/60));};
+  if(STATIC()){el.innerHTML=segs.map(([t,c])=>c?`<span class="${c}">${esc(t)}</span>`:esc(t)).join('');done&&done();return;}
+  step();}
+
+
+const CFG={
+  title:{builds:2},
+  split:{builds:3},
+  shift:{builds:3},
+  forward:{builds:3},
+  update:{builds:3},
+  train_step:{builds:6},
+  train_curve:{builds:4},
+  export:{builds:3},
+  tasks:{builds:3},
+};
+
+/* =====================================================================
+   DECK ENGINE (adapted from the Nov 2026 seminar deck)
+   ===================================================================== */
+const scenes=$$('.scene');
+let si=0,bi=0,prevSi=-1,clockStart=0;
+function builds(i){const c=CFG[scenes[i].dataset.id]||{};if(c.builds)return c.builds;return 1+Math.max(0,...$$('[data-b]',scenes[i]).map(e=>+e.dataset.b));}
+function render(){
+  const sc=scenes[si],c=CFG[sc.dataset.id]||{},entered=prevSi!==si;
+  if(entered&&prevSi>=0){const old=scenes[prevSi];const oc=CFG[old.dataset.id]||{};oc.leave&&oc.leave(old);old.classList.remove('active');$$('[data-b]',old).forEach(e=>e.classList.remove('on','past'));}
+  sc.classList.add('active');
+  const apply=()=>$$('[data-b]',sc).forEach(e=>{const b=+e.dataset.b,u=e.dataset.until!==undefined?+e.dataset.until:99;const on=b<=bi&&bi<=u;e.classList.toggle('on',on);e.classList.toggle('past',on&&e.hasAttribute('data-past')&&bi>b);});
+  if(entered&&!STATIC())requestAnimationFrame(()=>requestAnimationFrame(apply));else apply();
+  c.step&&c.step(bi,entered);
+  prevSi=si;
+  $('#hudL').textContent=sc.dataset.chapter||'';
+  $('#hudR').textContent=String(si+1).padStart(2,'0')+' / '+String(scenes.length).padStart(2,'0');
+  $('#prog').style.width=((si+(bi+1)/builds(si))/scenes.length*100)+'%';
+  try{history.replaceState(null,'',location.pathname+location.search+'#p'+(si+1)+'-'+bi);}catch(e){}
+  $('#nTitle').textContent=sc.dataset.title||'';$('#nPos').textContent='Page '+(si+1)+' · build '+(bi+1)+' of '+builds(si);
+  $('#nNext').textContent=si+1<scenes.length?'Next: '+scenes[si+1].dataset.title:'End';
+  const n=$('aside.notes',sc);$('#nBody').textContent=n?n.textContent.trim():'';
+  const z=$('aside.notes-zh',sc);$('#nZh').innerHTML=z?z.innerHTML.trim():'';
+}
+function next(){if(!clockStart)clockStart=Date.now();if(bi<builds(si)-1)bi++;else if(si<scenes.length-1){si++;bi=0;}render();}
+function prev(){if(bi>0)bi--;else if(si>0){si--;bi=builds(si)-1;}render();}
+function go(i,b=0){si=Math.max(0,Math.min(scenes.length-1,i));bi=Math.max(0,Math.min(builds(si)-1,b));render();}
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=e.key;
+  if(k==='-'||k==='_'){e.preventDefault();setSafe(SAFE-0.02);return;}
+  if(k==='='||k==='+'){e.preventDefault();setSafe(SAFE+0.02);return;}
+  if(e.shiftKey&&(k==='ArrowUp'||k==='ArrowDown')){e.preventDefault();setShift(SHIFT+(k==='ArrowUp'?-10:10));return;}
+  if(k==='r'||k==='R'){SAFE=DEFSAFE;SHIFT=0;store('safe',SAFE);store('shift',0);fit();sizeMsg();return;}
+  if(/^[0-9]$/.test(k)){e.preventDefault();setJump((jump+k).replace(/^0+/,'').slice(-2));return;}
+  if(jump&&k==='Enter'){e.preventDefault();const n=+jump;setJump('');if(n>=1&&n<=scenes.length){showContents(false);go(n-1);}return;}
+  if(jump&&k==='Backspace'){e.preventDefault();setJump(jump.slice(0,-1));return;}
+  if(jump&&k==='Escape'){setJump('');return;}
+  if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(k)){e.preventDefault();next();}
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();prev();}
+  else if(k==='Home')go(0);else if(k==='End')go(scenes.length-1);
+  else if((k==='c'||k==='C')&&REHEARSAL){document.documentElement.classList.toggle('nozh');}
+  else if((k==='n'||k==='N')&&REHEARSAL){document.documentElement.classList.toggle('rehearse');fit();}
+  else if(k==='g'||k==='G')showContents();
+  else if(k==='Escape')showContents(false);
+  else if(k==='f'||k==='F'){if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else document.exitFullscreen();}
+});
+$('#stage').addEventListener('click',e=>{if(e.target.closest('a'))return;(e.clientX<window.innerWidth*0.18?prev:next)();});
+const CHAPTERS=(()=>{const out=[];scenes.forEach((s,i)=>{const c=s.dataset.chapter||'Opening';let g=out[out.length-1];if(!g||g.name!==c){g={name:c,pages:[]};out.push(g);}g.pages.push(i);});return out;})();
+$('#ovGrid').innerHTML=CHAPTERS.map(g=>`<div class="ovCol"><h4 data-i="${g.pages[0]}">${g.name}</h4><ol>`+
+  g.pages.map(i=>`<li data-i="${i}"><span class="p">${String(i+1).padStart(2,'0')}</span><span>${scenes[i].dataset.title}</span></li>`).join('')+'</ol></div>').join('');
+function showContents(on){const o=$('#overview');if(on===undefined)on=!o.classList.contains('show');o.classList.toggle('show',on);
+  if(on){$$('#ovGrid li').forEach(li=>li.classList.toggle('cur',+li.dataset.i===si));const c=$('#ovGrid li.cur');if(c)c.scrollIntoView({block:'center'});}}
+$('#ovGrid').addEventListener('click',e=>{const t=e.target.closest('[data-i]');if(t){showContents(false);go(+t.dataset.i);}});
+$('#hudR').addEventListener('click',e=>{e.stopPropagation();showContents(true);});
+let jump='',jumpT=0;
+function setJump(v){jump=v;const b=$('#jumpBox');clearTimeout(jumpT);
+  if(v){b.textContent='Go to page '+v+' · Enter';b.classList.add('show');jumpT=setTimeout(()=>setJump(''),4000);}else b.classList.remove('show');}
+setInterval(()=>{if(!clockStart)return;const s=Math.floor((Date.now()-clockStart)/1000);$('#nClock').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');},500);
+setTimeout(()=>{$('#help').style.opacity=0;},6000);
+const MODE=document.documentElement.dataset.mode||'audience';
+const DEFSAFE=MODE==='projector'?0.92:1;
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem('cop4610-l21_training_a_small_model-'+MODE+'-'+k);localStorage.setItem('cop4610-l21_training_a_small_model-'+MODE+'-'+k,v);}catch(e){return null;}};
+let SAFE=(()=>{const v=parseFloat(store('safe'));return v>=0.6&&v<=1?v:DEFSAFE;})();
+let SHIFT=(()=>{const v=parseFloat(store('shift'));return isFinite(v)?v:0;})();
+let sizeT=0;
+function sizeMsg(){const b=$('#sizeBox');b.textContent='Slide size '+Math.round(SAFE*100)+'%'+(SHIFT?' · moved '+(SHIFT<0?'up ':'down ')+Math.abs(SHIFT)+' px':'')+' · − / = size · Shift+↑↓ move · R reset';
+  b.classList.add('show');clearTimeout(sizeT);sizeT=setTimeout(()=>b.classList.remove('show'),3000);}
+function setSafe(v){SAFE=Math.round(Math.min(1,Math.max(0.6,v))*100)/100;store('safe',SAFE);fit();sizeMsg();}
+function setShift(v){SHIFT=Math.max(-300,Math.min(300,v));store('shift',SHIFT);fit();sizeMsg();}
+function fit(){const v=$('#viewport');const s=Math.min(v.clientWidth/1920,v.clientHeight/1080)*SAFE;$('#stage').style.transform='translateY('+SHIFT+'px) scale('+s+')';}
+const REHEARSAL=MODE==='rehearsal';
+if(REHEARSAL){document.documentElement.classList.add('rehearse');$('#help').textContent='→ next · ← back · N script · C 中文 · G index · number + Enter: go to page · F full screen';}
+if(/static/.test(location.search))document.documentElement.classList.add('static');
+window.addEventListener('resize',fit);document.addEventListener('fullscreenchange',()=>setTimeout(fit,50));fit();
+function fromHash(){const m=location.hash.match(/^#p?(\d+)(?:[.-](\d+))?/);if(m)go(+m[1]-1,+(m[2]||0));else go(0);}
+window.addEventListener('hashchange',fromHash);fromHash();
+</script>
+</body>
+</html>

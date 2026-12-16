@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P3 · Train and Deploy a Model · COP 4610</title>
+<link rel="icon" type="image/png" href="../figure/tux.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#000;--card:#0f151e;--line:#28323f;--ink:#eef2f7;--ink2:#cbd3de;--mute:#aeb8c6;--gold:#ffd36e;--teal:#46e0c6;--red:#ff6b6b}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.6 "Rubik","Segoe UI",system-ui,sans-serif}
+a{color:var(--teal)}a:hover{text-decoration:none}
+.top{position:sticky;top:0;z-index:5;background:#000;border-bottom:1px solid var(--line)}
+.top .in{max-width:1040px;margin:0 auto;padding:12px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px}
+.top a{color:var(--ink2);text-decoration:none;font-weight:600;font-size:17px;letter-spacing:.03em}
+.top a.home{color:var(--ink);font-weight:800}
+.top a.cur{color:var(--gold)}
+.top .jump{display:flex;flex-wrap:wrap;gap:4px 22px}
+.top .jump a{color:var(--teal);font-weight:500;font-size:16px}
+main{max-width:1040px;margin:0 auto;padding:36px 24px 90px}
+h1{margin:0 0 10px;font-size:clamp(34px,5.5vw,52px);line-height:1.1;color:var(--gold)}
+.dates{display:flex;flex-wrap:wrap;gap:10px 28px;margin:0 0 24px;font-size:21px}
+.dates b{color:var(--gold)}
+.lead{font-size:21px;color:var(--ink)}
+.hl{color:var(--gold)}
+.count{display:inline-block;font-variant-numeric:tabular-nums;margin:0 0 18px;padding:8px 18px;border-radius:999px;font-size:22px;font-weight:700;border:2px solid currentColor}
+.count:empty{display:none}
+.count.open{color:var(--teal)}.count.urgent{color:var(--red)}.count.soon{color:var(--ink2)}.count.closed{color:var(--mute)}
+.dl{display:inline-flex;align-items:center;gap:14px;margin:8px 0 6px;padding:18px 30px;border-radius:14px;background:var(--gold);color:#111;font-size:24px;font-weight:800;text-decoration:none}
+.dl:hover{filter:brightness(1.08)}
+.dl small{font-weight:500;font-size:17px}
+.dl svg{width:30px;height:30px}
+h2{margin:46px 0 14px;padding-bottom:8px;font-size:30px;line-height:1.2;color:var(--gold);border-bottom:2px solid var(--line)}
+h3{margin:30px 0 10px;font-size:23px;color:var(--ink)}
+p,li,dd{color:var(--ink2)}
+li{margin:.45em 0}
+dt{margin-top:18px;font-weight:700;color:var(--ink)}
+dd{margin:4px 0 0}
+code,pre{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:.88em}
+code{color:var(--ink);background:#1a222e;border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+pre code{background:none;border:0;padding:0}
+pre{margin:14px 0;padding:18px 20px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);overflow:auto;line-height:1.5}
+.box{margin:18px 0;padding:14px 18px;border-left:4px solid var(--gold);border-radius:6px;background:var(--card)}
+@media(max-width:700px){body{font-size:18px}.top .jump{margin-left:0}.dl{font-size:20px;padding:14px 20px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><nav class="jump" aria-label="On this page"><a href="#starter">Starter code</a><a href="#track-a">Track A</a><a href="#track-b">Track B</a><a href="#research">Research extensions</a><a href="#grading">Grading</a><a href="#refs">References</a></nav></div></header>
+<main>
+<h1>P3 · Train and Deploy a Model</h1>
+<p class="dates"><span>Released <b>March 12</b></span><span>Due <b>April 23 at 11:59 p.m. ET</b></span></p>
+<p class="count" id="count" data-release="2027-03-12T00:00:00-05:00" data-due="2027-04-23T23:59:00-04:00"></p>
+<p class="lead">Train a small model from random weights and use it in a system you can measure. Keep your P2 runtime. Record the training data source, split, seed, training curves, model shape, and the hash of the exported weights. The March 12 recitation introduces the trainer, and Lecture 21 walks through training, validation, and export. Choose Track A or Track B.</p>
+
+<h2 id="starter">Starter code</h2>
+<a class="dl" href="cop4610-starter.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Download the starter code <small>cop4610-starter.zip</small></a>
+<pre>make
+./infer smoke.bin generate 8 65 32 112 114 111
+./infer smoke.bin score 65 32 112 114 111</pre>
+<p>It builds with a C11 compiler and POSIX file mapping on a little-endian Linux or macOS system. The supplied <code>smoke.bin</code> is a small test checkpoint. On the reference build, <code>generate</code> prints <code>114 101 115 32 116 97 116 101</code>. The numbers are UTF-8 byte values.</p>
+<p>The program writes token IDs or raw logits to standard output and JSON timings to standard error. Save the two streams separately so you can compare outputs byte for byte. The serial binary on your own machine is your reference.</p>
+<h3>Where your code goes</h3>
+<p><code>matvec()</code> is the dispatch point. Each worker can reuse <code>matvec_rows()</code> on its own output rows. The decoder handles one token at a time, caches previous keys and values, and uses greedy decoding with a stable tie break. Treat the model file as read-only while it is mapped.</p>
+<h3>Train your own weights</h3>
+<p>The trainer needs PyTorch and NumPy and runs on the CPU. It reads one JSON list of nonnegative token IDs per line, from separate training and validation files. Split complete source records before you cut token windows. For a custom event vocabulary, set <code>--vocab</code> and keep the ID mapping and the split with the checkpoint.</p>
+<pre>python3 smoke_data.py
+python3 decoder.py train.jsonl validation.jsonl weights.bin
+./infer weights.bin generate 8 65 32 112 114 111</pre>
+<h3>Weight file format</h3>
+<p>Eight bytes <code>COPGPT1\0</code>, then four little-endian <code>uint32</code> values: vocabulary, context, hidden width, and feed-forward width. Nine row-major FP32 arrays follow in this order: token embedding, position embedding, query, key, value, attention output, feed-forward expansion, feed-forward contraction, and vocabulary readout. Each matrix has one row per output. There are no biases.</p>
+
+<h2 id="track-a">Track A · A model as a guard</h2>
+<p>Train on process-event sequences and use your P2 runtime to score decisions in an offline, defensive exercise. The data source is Alexey Fateev, <a href="https://github.com/alesha-pro/llm.asm/tree/main/05-ebpf-jev" target="_blank" rel="noopener"><code>llm.asm / 05-ebpf-jev</code></a>, MIT.</p>
+<h3 id="live-guard">Option: build a live guard demo</h3>
+<p>Instead of scoring recorded events offline, you may build a working guard like the one in Lecture 16. Your guard watches a running process tree, scores each sensitive system call with the model you trained, and stops the call before it completes. Run everything in a virtual machine you control.</p>
+<ul>
+  <li><b>Intercept.</b> Catch <code>openat</code>, <code>execve</code>, <code>connect</code>, and <code>sendto</code> in the watched processes with seccomp user notification (<code>SECCOMP_RET_USER_NOTIF</code>) or <code>ptrace</code>. The call waits while your guard decides, and a denied call returns <code>EPERM</code>. Running the guard in the kernel as an eBPF LSM program is a stretch goal.</li>
+  <li><b>Remember across processes.</b> Keep the guard's state per process and pass it on at <code>fork</code> and <code>exec</code>, so that a theft split across a shell and a fresh <code>python3</code> still reads as one sequence.</li>
+  <li><b>Show it.</b> Record a short screen demo. A normal development session (build, run the tests, install a package) finishes with no blocked call, and your own attack scripts that try to send a marked secret file to a local port are stopped. Try different routes: directly, through a child process, and through a pipe. Point the scripts only at your own virtual machine.</li>
+  <li><b>Measure.</b> Report the added time per intercepted call (median and p99) with and without the guard, wrongly blocked calls per 1,000 normal calls, and the share of attack attempts stopped. Compare with the plain rule "deny every connection after a secret file is read".</li>
+  <li><b>Explain its limits.</b> Say what a root user, or a second thread that rewrites a waiting call's arguments, could do to your guard, and where the OS would have to help.</li>
+</ul>
+
+<h2 id="track-b">Track B · Make on-device inference faster</h2>
+<p>Run your trained model through the course runtime. Use <code>llama.cpp</code> as the public inference baseline, with Llama 3.2 1B or Qwen3-0.6B as a small reference. Repeat the decode bandwidth experiment on Llama 3.2 3B or Qwen3-4B on a CPU system with enough memory to keep the model resident. Record the model revision, quantization, <code>llama.cpp</code> commit, and exact commands. If your device cannot keep the larger model resident, use the course Linux machine for that comparison and report the two devices separately.</p>
+<h3>Laptop CPU baseline</h3>
+<ol>
+  <li><b>Bandwidth ceiling.</b> Measure sustainable memory bandwidth. Divide it by the weight bytes read per token to estimate the single-request decode ceiling. Explain the gap to your measured decode speed with evidence about key/value (KV) cache traffic, arithmetic, and cache residency.</li>
+  <li><b>Server.</b> Write a measurement driver and a persistent server. The server loads one model, runs its thread pool, and queues requests; clients connect over a local socket. Compare it with separately launched clients that each load the model. Record per-request queue time and total memory.</li>
+  <li><b>read vs. mmap.</b> Load the same weight file with <code>read</code> and with <code>mmap</code> in the course runtime. Compare cold and warm startup, page faults, and time to first token. Record process memory and vary the context length. On Linux, record PSS. If you see paging or background processes being killed, record the OS evidence and how it affects the results.</li>
+  <li><b>Threads and heat.</b> Measure from 1 thread up to all available cores. Compare a sustained run with the initial rate: run the workload for ten minutes and record temperature or frequency where the OS exposes them. Record any change in speed and say what you measured directly.</li>
+  <li><b>One improvement.</b> Propose one change and write down the expected direction before you test it. Keep the inputs, model, and output lengths fixed. For the service, timestamp each request, its first token, and its completion. Report time to first token (TTFT, ms) and post-first-token throughput (TPS, tokens/s). Report pure prefill and decode measurements separately from service measurements.</li>
+</ol>
+<h3>What every run records</h3>
+<p>OS, device, CPU thread and affinity settings, memory, quantization, prompt and generated token counts, cache preparation, and raw runs. Use <code>llama-bench</code> for local profiling with its thread-count and context-depth options (for example <code>-t</code> and <code>-d</code>), and save the exact arguments and the JSON or CSV output. Pick a fixed prompt set from the public LongBench v1 Qasper split, record the selected IDs and token lengths, and reuse it for the service measurements. Use the MLPerf Client definitions of TTFT and TPS. HeteroInfer (SOSP 2025), llm.npu (ASPLOS 2025), and T-MAC (EuroSys 2025) also use <code>llama.cpp</code> as their CPU reference.</p>
+
+<h2 id="research">Research extensions</h2>
+<dl>
+  <dt>Android scheduling and temperature</dt>
+  <dd>Use a real Android ARM phone and a fixed Qwen model. Measure CPU scheduling, placement, and sustained speed with <code>llama.cpp</code> and Perfetto, using scheduling events such as <code>sched_switch</code> and <code>sched_wakeup</code> when available. Compare big-core-only and supported mixed-core settings. MLC LLM or MNN is an optional second engine. SANI (OSDI 2026) studies the cost of mixing core types; TurboInfer (MobiSys 2026) and PELM (SenSys 2026) cover power and frequency control.</dd>
+  <dt>Long-context memory</dt>
+  <dd>Use one public model and backend on a laptop. Sweep the prefilled context depth and the KV cache format (<code>-ctk</code>, <code>-ctv</code>) with a pinned <code>llama-bench</code> build. Report bytes, decode TPS, and first-token latency. Check answer quality on a small fixed subset of LongBench v1 (for example Qasper) with an explicit scoring method. KVSwap (MobiSys 2026) covers disk-backed KV storage and Libra (SenSys 2026) covers cache management in a system service.</dd>
+  <dt>Wireless local/edge placement</dt>
+  <dd>Use a client and one reachable Linux host with the same public Qwen checkpoint. Replay a measured network trace with Linux <code>tc/netem</code>. Compare always local, always remote, and a rule that places each request by the current network conditions. Report end-to-end TTFT, completion time, and local queue time. Discuss where the OS sees resource pressure and where the placement decision is made. See SAIL (MobiSys 2026) and AIMS (EuroSys 2026). Liquid AI is an optional second model.</dd>
+</dl>
+<p>Other topics include foreground contention (Sereno, OSDI 2026) and sharing a resident service (Elastic On-Device LLM Service, MobiCom 2025). If you want to develop an extension into a paper, talk to Dr. Liu.</p>
+
+<h2 id="grading">Track B grading</h2>
+<p>We grade the bandwidth calculation, how reproducible your runs are, the change relative to your own baseline, and the OS explanation.</p>
+<div class="box">Submit the code for the measurement driver and the server, raw results, a plot of the thread sweep, and a before/after comparison for your improvement.</div>
+
+<h2 id="refs">References</h2>
+<ul>
+  <li>Engines: <a href="https://github.com/ggml-org/llama.cpp" target="_blank" rel="noopener">llama.cpp</a>, <a href="https://github.com/mlc-ai/mlc-llm" target="_blank" rel="noopener">MLC LLM</a>, <a href="https://github.com/alibaba/MNN" target="_blank" rel="noopener">MNN</a></li>
+  <li>Models: <a href="https://huggingface.co/Qwen/Qwen3-0.6B" target="_blank" rel="noopener">Qwen3-0.6B</a>, <a href="https://huggingface.co/Qwen/Qwen3-4B" target="_blank" rel="noopener">Qwen3-4B</a>, <a href="https://www.llama.com/docs/model-cards-and-prompt-formats/llama3_2/" target="_blank" rel="noopener">Llama 3.2</a></li>
+  <li>Benchmarks and tools: <a href="https://github.com/mlcommons/mlperf_client" target="_blank" rel="noopener">MLPerf Client</a>, <a href="https://github.com/THUDM/LongBench" target="_blank" rel="noopener">LongBench v1</a>, <a href="https://perfetto.dev/docs/" target="_blank" rel="noopener">Perfetto</a></li>
+</ul>
+
+</main>
+<script>
+(function(){var e=document.getElementById('count');if(!e)return;
+var d=new Date(e.dataset.due);
+function p2(n){return n<10?'0'+n:''+n}
+function show(){var ms=d-new Date(),t,c;
+ if(ms>0){var s=Math.floor(ms/1e3),days=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),sec=s%60;
+  t='Due in '+days+(days===1?' day ':' days ')+p2(h)+'h '+p2(m)+'m '+p2(sec)+'s';c=days<3?'urgent':'open';}
+ else{t='Closed: the deadline has passed';c='closed';}
+ e.textContent=t;e.className='count '+c;}
+show();setInterval(show,1000);})();
+</script>
+</body>
+</html>

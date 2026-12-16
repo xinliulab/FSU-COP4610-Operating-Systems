@@ -27,9 +27,9 @@
 This repository hosts teaching materials for **COP 4610: Operating Systems** at Florida State University. It is used to share lecture slides, demo code, and project scaffolding so students can practice real system-level programming in C and Linux. The course covers virtualization, concurrency, and persistence, and connects OS concepts to real systems like data centers, HPC, and AI platforms.
 
 ## What’s inside
-- **Slides**: PDF decks aligned with the course calendar.
+- **Slides**: Interactive HTML decks aligned with the course calendar.
 - **In-class demos**: Small, focused programs that illustrate system calls, memory, processes, threads, synchronization, filesystems, and drivers.
-- **Projects and scaffolds**: Starters and test harnesses for multi-week programming assignments.
+- **Projects**: One inference program through processes, threads, and student-trained models. Start on the course website.
 
 For the current semester’s syllabus, schedule, and links to slides and code, see the course website. <https://xinliulab.github.io/FSU-COP4610-Operating-Systems/>
 
